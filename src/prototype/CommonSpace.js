@@ -60,10 +60,7 @@ class CommonSpace extends Base {
       this.setState({ mfLift: [prevState.mflip || 0, this.state.mflip || 0] });
       this._mfL = setTimeout(() => this.setState({ mfLift: null }), 520);
     }
-    if (prevState.scr !== this.state.scr || prevState.boot !== this.state.boot || prevState.demo !== this.state.demo || prevState.sheet !== this.state.sheet || prevState.ck !== this.state.ck) {
-      syncChromeColour();
-      setTimeout(syncChromeColour, 700); // again once screen transitions have finished
-    }
+    syncChromeColour(); // cheap and batched: re-sample after any change on screen
   }
   // Marks <html> as "moving" while any 3D view is dragged or easing (transitions run up to .9 s),
   // so the CSS can pause the cat animations for those frames.

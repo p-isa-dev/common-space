@@ -3,6 +3,7 @@
 // in any gap. The colour is read from whatever is at the top of the current screen, so the orange
 // loading screen gets an orange status bar and the paper screens get paper.
 const PAPER = '#d4c9bd'; // average colour of the paper texture
+const PAPER_BASE = 'rgb(220, 210, 198)'; // the flat colour under the paper texture; some screens use it bare
 
 let strip = null, meta = null, last = '', lastBottom = '', raf = 0;
 
@@ -21,13 +22,26 @@ function ensure() {
 
 const opaque = c => { const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return !!c && c !== 'transparent'; const p = m[1].split(',').map(Number); return p.length < 4 || p[3] > 0.5; };
 
+// True when nothing up the tree hides or fades the element out.
+function shown(el) {
+  for (let p = el; p && p !== document.documentElement; p = p.parentElement) {
+    const cs = getComputedStyle(p);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.5) return false;
+  }
+  return true;
+}
+
 function colourAt(x, y) {
-  for (let el = document.elementFromPoint(x, y); el && el !== document.documentElement; el = el.parentElement) {
+  let first = document.elementFromPoint(x, y);
+  // Skip past anything faded out or hidden (e.g. a sheet or button mid-transition).
+  while (first && !shown(first)) first = first.parentElement;
+  for (let el = first; el && el !== document.documentElement; el = el.parentElement) {
     if (el === strip) continue;
     const cs = getComputedStyle(el);
-    if (cs.visibility === 'hidden' || +cs.opacity < 0.5) continue;
+    // Drawn shapes (the home map's park, streets) colour the screen through their fill.
+    if (el instanceof SVGElement && !(el instanceof SVGSVGElement) && cs.fill && cs.fill !== 'none' && opaque(cs.fill) && (+cs.fillOpacity || 1) > 0.5) return cs.fill;
     if (el.classList && el.classList.contains('paper')) return PAPER; // texture over a base colour
-    if (opaque(cs.backgroundColor)) return cs.backgroundColor;
+    if (opaque(cs.backgroundColor)) return cs.backgroundColor === PAPER_BASE ? PAPER : cs.backgroundColor;
   }
   return PAPER;
 }
@@ -64,8 +78,12 @@ function apply() {
   }
 }
 
-// Call after anything that might change the screen; work is batched to once per frame.
+// Call after anything that might change the screen. Samples on the next frame, and again once
+// transitions have settled (the latest call wins), so views that fade in or slide over are caught.
+let settle = 0;
 export function syncChromeColour() {
-  if (typeof document === 'undefined' || raf) return;
-  raf = requestAnimationFrame(apply);
+  if (typeof document === 'undefined') return;
+  if (!raf) raf = requestAnimationFrame(apply);
+  clearTimeout(settle);
+  settle = setTimeout(() => { if (!raf) raf = requestAnimationFrame(apply); }, 450);
 }
