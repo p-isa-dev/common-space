@@ -33,6 +33,8 @@ function useTripleTap(selector) {
 export default function Mobile() {
   const { w, h: vh, safeTop, safeBottom, raw } = useViewport();
   const diag = useTripleTap('.demoBtn');
+  // The background (csEdge) runs past the bottom of the screen whatever height iOS reports, in the
+  // colour of the current screen's own background, so no strip can show below the app.
   // Keep the app clear of the status bar and the Home indicator (both 0 in a normal browser tab). The
   // areas behind them are filled with the current screen's colour (csTop / csEdge, see chromeColor.js),
   // so they read as part of the screen rather than as bars. The bottom buttons already sit 30px up, so
@@ -44,7 +46,7 @@ export default function Mobile() {
   const bw = w / s, bh = h / s;                 // the box the app lays out in, in design px
   const side = Math.max(0, (bw - COLUMN) / 2);  // empty space either side of the column on wide screens
   return (
-    <div className="csEdge paper" style={{ position: 'fixed', left: 0, top: 0, width: '100%', height: vh, overflow: 'hidden' }}>
+    <div className="csEdge paper" style={{ position: 'fixed', left: 0, top: 0, width: '100%', height: `calc(max(100lvh, ${vh}px) + 80px)`, overflow: 'hidden' }}>
       {top > 0 && <div className="csTop paper" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: top + 1 }} />}
       <div style={{ position: 'absolute', left: 0, top, width: bw, height: bh, transform: s < 1 ? `scale(${s})` : undefined, transformOrigin: '0 0' }}>
         <CommonSpace />

@@ -31,12 +31,17 @@ function shown(el) {
   return true;
 }
 
+// The colour of the screen's own background at a point: only elements as wide as the app column count,
+// so buttons, cards and bottom sheets near the edge are ignored.
 function colourAt(x, y) {
   let first = document.elementFromPoint(x, y);
   // Skip past anything faded out or hidden (e.g. a sheet or button mid-transition).
   while (first && !shown(first)) first = first.parentElement;
+  const col = document.querySelector('#root .scr');
+  const minW = (col ? col.getBoundingClientRect().width : window.innerWidth) * 0.98;
   for (let el = first; el && el !== document.documentElement; el = el.parentElement) {
     if (el === strip) continue;
+    if (el.getBoundingClientRect().width < minW) continue; // not full-bleed: a button, card or sheet
     const cs = getComputedStyle(el);
     // Drawn shapes (the home map's park, streets) colour the screen through their fill.
     if (el instanceof SVGElement && !(el instanceof SVGSVGElement) && cs.fill && cs.fill !== 'none' && opaque(cs.fill) && (+cs.fillOpacity || 1) > 0.5) return cs.fill;
