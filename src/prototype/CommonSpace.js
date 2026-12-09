@@ -40,6 +40,23 @@ class CommonSpace extends Base {
       };
       poll();
     } else {
+      // Sound: iOS keeps Web Audio silent until it is unlocked inside a tap, and the app's two effects
+      // (coaster landing, coaster linked) mostly fire from timers. Unlock on every tap (cheap, and it
+      // recovers after the app is backgrounded), sharing the context with the logic's sfx() via this._ac.
+      // audioSession 'playback' (iOS 17+) lets them play even with the ringer switch on silent.
+      this._unlockAudio = () => {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch { /* unsupported */ }
+        try {
+          if (!this._ac) this._ac = new AC();
+          if (this._ac.state !== 'running') this._ac.resume();
+          if (!this._audioPrimed) { // a silent buffer, the classic iOS unlock
+            const buf = this._ac.createBuffer(1, 1, 22050), src = this._ac.createBufferSource();
+            src.buffer = buf; src.connect(this._ac.destination); src.start(0); this._audioPrimed = true;
+          }
+        } catch { /* audio unavailable */ }
+      };
+      ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, this._unlockAudio, { capture: true, passive: true }));
       // If the browser reloaded the page mid-flow (iOS Safari does this when a tab runs low on
       // memory), pick up on the same screen instead of the loading screen.
       const snap = takeSnapshot();
@@ -77,6 +94,7 @@ class CommonSpace extends Base {
     this._dead = true; clearTimeout(this._poll); clearTimeout(this._still); clearTimeout(this._mfL);
     document.documentElement.classList.remove('cs-moving');
     if (this._reporter) this._reporter.stop();
+    if (this._unlockAudio) ['pointerdown', 'touchend', 'keydown'].forEach(ev => document.removeEventListener(ev, this._unlockAudio, { capture: true }));
     if (super.componentWillUnmount) super.componentWillUnmount();
   }
 }
