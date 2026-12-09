@@ -1099,7 +1099,7 @@ class Component extends DCLogic {
       sentDone: () => { this.setState({ sent: null, odetail: false }); this.backToTable(); },
       ordUndo: e => { if (e && e.stopPropagation) e.stopPropagation(); if (this.state.ord) this.cancelOrd(this.state.ord.id, false); },
       ordGrace: !!st.ord && st.ord.stage < 0,
-      hasOrd: !!st.ord && st.scr === 3 && !this._upNow, noOrd: !st.ord,
+      hasOrd: !!st.ord && st.scr === 3 && !this._upNow, noOrd: !st.ord, ckVis: (!!st.ord && st.scr === 3 && !this._upNow) ? 'hidden' : 'visible',
       ordTitle: st.ord ? (st.ord.stage >= 3 ? 'Picked up · enjoy!' : st.ord.stage === 2 ? 'Ready at the café counter' : 'Order · ' + st.ord.n + ' item' + (st.ord.n > 1 ? 's' : '') + ((st.ords || []).filter(o => o.stage < 3).length > 1 ? ' (+' + ((st.ords || []).filter(o => o.stage < 3).length - 1) + ' more)' : '')) : '',
       ordSub: st.ord ? (st.ord.stage < 0 ? 'Sending in ' + Math.ceil(st.ord.grace) + 's' : ['Received · about 6 min', 'Preparing · about 3 min', 'Show coaster #07 at pickup', ''][st.ord.stage]) : '',
       ordSteps: [0, 1, 2, 3].map(i => st.ord && st.ord.stage >= i ? 'ostep on' : 'ostep'),
