@@ -33,10 +33,15 @@ const read = () => {
     const screenH = Math.max(screen.width, screen.height);
     const gap = screenH - h;
     if (gap > 0 && gap <= 80) {
-      if (!top && gap >= 20) top = gap;
       if (top) {
+        // Insets reported: the page is drawn on the whole screen; use its full height.
         h = screenH;
         if (!bottom && top >= 40) bottom = 34;
+      } else if (gap >= 20) {
+        // No insets reported (seen on recent iOS): the page is one status bar short of the screen and the
+        // status bar sits over its top; the strip below the page is outside it, so it is never drawn on.
+        // Keep the app inside the page: clear of the status bar at the top, nothing reserved at the bottom.
+        top = gap;
       }
     }
   }
