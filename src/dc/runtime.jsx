@@ -224,7 +224,8 @@ function compile(node) {
     return scope => {
       const arr = list(scope);
       if (!arr || !arr.length) return null;
-      return Array.from(arr, (item, idx) => React.createElement(React.Fragment, { key: idx }, ...renderKids({ parent: scope, vars: { [as]: item, $index: idx } })));
+      // Items that carry a "key" keep their elements when the list changes; others are matched by position.
+      return Array.from(arr, (item, idx) => React.createElement(React.Fragment, { key: item && typeof item === 'object' && item.key != null ? 'k:' + item.key : idx }, ...renderKids({ parent: scope, vars: { [as]: item, $index: idx } })));
     };
   }
   const props = [];

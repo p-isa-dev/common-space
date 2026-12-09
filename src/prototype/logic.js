@@ -57,6 +57,73 @@ class Component extends DCLogic {
     const cur = this._shownRot == null ? this.state.rot : this._shownRot;
     return r + 360 * Math.round((cur - r) / 360);
   }
+  // Indoor route from the entrance to a seat that goes around walls and furniture: A* on a 5-unit grid of
+  // the floor plan, obstacles taken from the scene's solid boxes (walls, tables, chairs, pods, shelves,
+  // plants, desk, lockers) grown by a person's half-width, then straightened into as few segments as
+  // possible. Room doors count as open. Returns null if no route exists (caller falls back).
+  navRoute(tgt, start) {
+    const key = tgt.join(',') + '|' + start.join(',');
+    this._navCache = this._navCache || {};
+    if (this._navCache[key] !== undefined) return this._navCache[key];
+    const W = 640, D = 470, C = 5, GW = Math.ceil(W / C), GD = Math.ceil(D / C), PAD = 7;
+    if (!this._navGrid) {
+      const sc = this.scene({ look: null, lookOut: false, sayN: 0, tv: false, rot: -38, tilt: 56, zoom: 1, cx: null, cy: null, drag: true, ease: null, lift: 0, px: 0, py: 0, filter: 'All', amen: [], sel: null, stat: this.state.stat, sat: false, ghost: false, party: 4, fadeOthers: null, occ: null });
+      const DOORS = [[589, 164.5, 36, 3], [446.5, 240, 3, 38]];
+      const isDoor = o => DOORS.some(d => Math.abs(o.px0 - d[0]) < 1 && Math.abs(o.py0 - d[1]) < 1);
+      const g = new Uint8Array(GW * GD);
+      sc.objs.forEach(o => {
+        // skip anything above head height, flat things, the floor slab, open doors and tiny parts (door knobs)
+        if (o.ow == null || o.pz0 > 30 || o.oh - o.pz0 < 2.5 || o.pz0 < -1 || isDoor(o) || o.ow * o.od < 40) return;
+        if (o.ow * o.od <= 420 && o.pz0 >= 5) return; // chair seats and backs: chairs get pushed in, people walk past them
+        const pad = o.ow * o.od <= 420 ? 3 : PAD; // other small things (plant pots): a tighter margin
+        const x0 = Math.max(0, Math.floor((o.px0 - pad) / C)), x1 = Math.min(GW - 1, Math.floor((o.px0 + o.ow + pad) / C));
+        const y0 = Math.max(0, Math.floor((o.py0 - pad) / C)), y1 = Math.min(GD - 1, Math.floor((o.py0 + o.od + pad) / C));
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) g[y * GW + x] = 1;
+      });
+      this._navGrid = g;
+    }
+    const g = this._navGrid;
+    const cell = p => [Math.max(0, Math.min(GW - 1, Math.floor(p[0] / C))), Math.max(0, Math.min(GD - 1, Math.floor(p[1] / C)))];
+    const free = (x, y) => x >= 0 && y >= 0 && x < GW && y < GD && !g[y * GW + x];
+    const nearestFree = c => { // breadth-first search outward to the closest walkable cell
+      if (free(c[0], c[1])) return c;
+      const seen = new Uint8Array(GW * GD), q = [c]; seen[c[1] * GW + c[0]] = 1;
+      while (q.length) { const [x, y] = q.shift(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= GW || ny >= GD || seen[ny * GW + nx]) continue; if (free(nx, ny)) return [nx, ny]; seen[ny * GW + nx] = 1; q.push([nx, ny]); } }
+      return null;
+    };
+    const s0 = nearestFree(cell(start)), g0 = nearestFree(cell(tgt));
+    if (!s0 || !g0) return (this._navCache[key] = null);
+    // A* with 8 neighbours (no corner cutting)
+    const N = GW * GD, gs = new Float32Array(N).fill(Infinity), from = new Int32Array(N).fill(-1), closed = new Uint8Array(N);
+    const hfn = (x, y) => { const dx = Math.abs(x - g0[0]), dy = Math.abs(y - g0[1]); return Math.max(dx, dy) + 0.4142 * Math.min(dx, dy); };
+    const open = [[hfn(s0[0], s0[1]), s0[1] * GW + s0[0]]]; gs[s0[1] * GW + s0[0]] = 0;
+    const goal = g0[1] * GW + g0[0];
+    const push = it => { open.push(it); let i = open.length - 1; while (i > 0) { const p2 = (i - 1) >> 1; if (open[p2][0] <= open[i][0]) break; [open[p2], open[i]] = [open[i], open[p2]]; i = p2; } };
+    const pop = () => { const top = open[0], last = open.pop(); if (open.length) { open[0] = last; let i = 0; for (;;) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < open.length && open[l][0] < open[m][0]) m = l; if (r < open.length && open[r][0] < open[m][0]) m = r; if (m === i) break; [open[m], open[i]] = [open[i], open[m]]; i = m; } } return top; };
+    open.length = 0; push([hfn(s0[0], s0[1]), s0[1] * GW + s0[0]]);
+    let found = false;
+    while (open.length) {
+      const [, cur] = pop(); if (closed[cur]) continue; closed[cur] = 1;
+      if (cur === goal) { found = true; break; }
+      const cx = cur % GW, cy = (cur / GW) | 0;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+        if (!dx && !dy) continue; const nx = cx + dx, ny = cy + dy;
+        if (!free(nx, ny) || (dx && dy && (!free(cx + dx, cy) || !free(cx, cy + dy)))) continue;
+        const ni = ny * GW + nx, ng = gs[cur] + (dx && dy ? 1.4142 : 1);
+        if (ng < gs[ni]) { gs[ni] = ng; from[ni] = cur; push([ng + hfn(nx, ny), ni]); }
+      }
+    }
+    if (!found) return (this._navCache[key] = null);
+    const cells = []; for (let c = goal; c !== -1; c = from[c]) cells.push(c); cells.reverse();
+    const pt = c => [(c % GW) * C + C / 2, ((c / GW) | 0) * C + C / 2];
+    // straighten: from each kept point, jump to the farthest point still in clear line of sight
+    const clear = (a, b2) => { const L = Math.hypot(b2[0] - a[0], b2[1] - a[1]), n = Math.max(1, Math.ceil(L / 2)); for (let i = 0; i <= n; i++) { const x = a[0] + (b2[0] - a[0]) * i / n, y = a[1] + (b2[1] - a[1]) * i / n; const c = cell([x, y]); if (!free(c[0], c[1])) return false; } return true; };
+    const pts = cells.map(pt), out = [start.slice()];
+    let i = 0;
+    while (i < pts.length - 1) { let j = pts.length - 1; while (j > i + 1 && !clear(pts[i], pts[j])) j--; out.push(pts[j]); i = j; }
+    out.push(tgt.slice());
+    return (this._navCache[key] = out.map(p => [Math.round(p[0]), Math.round(p[1])]));
+  }
   focusSeat(id, mode) {
     const s = this.seats().find(q => q.id === id);
     const cur = this._shownRot == null ? this.state.rot : this._shownRot;
@@ -147,7 +214,10 @@ class Component extends DCLogic {
     const rot = v.rot, z = v.zoom, k = 1 / Math.min(z, 1.6);
     const EASE = v.drag ? 'none' : (v.ease || 'transform .9s cubic-bezier(.2,.7,.2,1)');
     const cx = v.cx == null ? W / 2 : v.cx, cy = v.cy == null ? D / 2 : v.cy;
-    const px = n => (n * k).toFixed(2) + 'px';
+    // Label sizes are fixed; zoom compensation is a scale() on each label's anchor, so it animates together
+    // with the camera instead of snapping to the target zoom at the start of a move.
+    const px = n => n.toFixed(2) + 'px';
+    const LSCALE = ' scale(' + k.toFixed(4) + ')';
     const g = (a, c1, c2) => 'linear-gradient(' + a + ',' + c1 + ',' + c2 + ')';
     const hx = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
     const sh = (h, f) => 'rgb(' + hx(h).map(q => Math.max(0, Math.min(255, Math.round(f > 0 ? q + (255 - q) * f : q * (1 + f))))).join(',') + ')';
@@ -214,7 +284,7 @@ class Component extends DCLogic {
     const put = (x, y, z0, w, d, list, e) => {
       e = e || {};
       const o = { wrap: b + 'left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + d + 'px;transform-style:preserve-3d;' + (z0 ? 'transform:translateZ(' + z0 + 'px);' : '') + (e.pick ? 'cursor:pointer;' : ''), faces: list, pick: e.pick || null, hasLabel: false, label: '', hasL2: false, l2: '', l2s: '', anchor: '', pill: '' };
-      o.seat = curSeat; o.px0 = x; o.py0 = y; o.pz0 = z0 || 0; objs.push(o);
+      o.seat = curSeat; o.px0 = x; o.py0 = y; o.pz0 = z0 || 0; o.key = 'o' + x + ',' + y + ',' + (z0 || 0) + ',' + w + ',' + d; objs.push(o);
       return o;
     };
     const box = (x, y, z0, w, d, h, c, r, e) => { const o = put(x, y, z0, w, d, faces(w, d, h, c, r || 0, e), e); o.ow = w; o.od = d; o.oh = (z0 || 0) + h; return o; };
@@ -226,9 +296,11 @@ class Component extends DCLogic {
       o.hasLabel = true; o.label = text; o.hasL2 = !!l2; o.l2 = ''; o.l2s = l2s || '';
       if (l2) { o.iOpen = l2.k === 'open'; o.iBooked = l2.k === 'booked'; o.iUse = l2.k === 'inuse'; o.hasTime = !!l2.t; o.time = l2.t || ''; o.icoWrap = 'width:' + px(12) + ';height:' + px(12) + ';padding:' + px(2.2) + ';box-sizing:border-box;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:none;color:' + l2.fg + ';box-shadow:inset 0 0 0 ' + px(1.2) + ' #a9583f;background:' + l2.bg; } o.pill = pillBase + pill;
       o.lx = (o.px0 || 0) + w / 2; o.ly = (o.py0 || 0) + d / 2; o.lz = (o.pz0 || 0) + (curSeat && v.only ? Math.max(h + lift, 84) : h + lift);
-      o.anchor = 'position:absolute;left:' + (w / 2) + 'px;top:' + (d / 2) + 'px;width:0;height:0;transform-style:preserve-3d;transform:translateZ(' + (h + lift) + 'px) rotateZ(' + (-rot) + 'deg) rotateX(' + (-TILT) + 'deg) translateZ(' + (150 / z).toFixed(1) + 'px);transition:' + EASE;
+      o.anchor = 'position:absolute;left:' + (w / 2) + 'px;top:' + (d / 2) + 'px;width:0;height:0;transform-style:preserve-3d;transform:translateZ(' + (h + lift) + 'px) rotateZ(' + (-rot) + 'deg) rotateX(' + (-TILT) + 'deg) translateZ(' + (150 / z).toFixed(1) + 'px)' + LSCALE + ';transition:' + EASE;
     };
-    const pillFix = 'padding:' + px(2) + ' ' + px(7) + ';border-radius:999px;font:700 ' + px(v.tv ? 9.5 : 8.5) + '/1.2 Inter,sans-serif;letter-spacing:.02em;background:#e8e0d5;color:#a9583f;border:' + px(1.5) + ' solid #a9583f;box-shadow:0 ' + px(2) + ' 0 #a9583f';
+    // Non-interactive places (front desk, lockers, entrance): printed signage, not a pill, so they don't
+    // read as buttons. Plain uppercase ink lettering with a faint paper halo for legibility.
+    const pillFix = 'padding:0;background:none;border:0;box-shadow:none;pointer-events:none;font:800 ' + px(v.tv ? 8.5 : 7.4) + '/1.1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8f5640;text-shadow:0 0 ' + px(2) + ' #f1ebe2,0 0 ' + px(2) + ' #f1ebe2,0 0 ' + px(4) + ' #f1ebe2';
     const pillSeat = (p, on) => v.tv
       ? 'padding:' + px(3) + ' ' + px(7) + ';border-radius:' + px(9) + ';background:#e8e0d5;color:#a9583f;border:' + px(2) + ' solid #a9583f;box-shadow:0 ' + px(2.5) + ' 0 #a9583f;font:800 ' + px(11) + '/1.1 Urbanist,sans-serif;gap:' + px(1)
       : 'padding:' + px(2) + ' ' + px(6) + ';border-radius:999px;font:800 ' + px(9) + '/1.15 Urbanist,sans-serif;' + (on ? 'background:#a9583f;color:#e8e0d5;border:' + px(2) + ' solid #a9583f;' : 'background:#e8e0d5;color:#a9583f;border:' + px(2) + ' solid #a9583f;') + 'box-shadow:0 ' + px(2) + ' 0 #a9583f';
@@ -529,8 +601,10 @@ class Component extends DCLogic {
       }
     }
     routeObjs.forEach(ro => { const dot = flat(ro[0][0] - 8, ro[0][1] - 8, 16, 16, 'transform:translateZ(2.5px);border-radius:50%;background:#a9583f;border:3px solid #f6f0e8;box-sizing:border-box;transition:left .25s linear,top .25s linear', { z: 2.5, cls: 'navdot' }); dot.seat = null; });
-    pendingBubbles.forEach(bb => objs.push({ wrap: b + 'left:' + bb.fx + 'px;top:' + bb.fy + 'px;width:0;height:0;transform-style:preserve-3d;', faces: [], pick: null, hasLabel: true, label: bb.label, hasL2: false, l2: '', l2s: '', pill: bb.pill, seat: bb.seat, me: !!bb.me,
-      anchor: 'position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:translateZ(' + bb.lz + 'px) rotateZ(' + (-rot) + 'deg) rotateX(' + (-TILT) + 'deg) translateZ(' + (170 / z).toFixed(1) + 'px)' + (bb.me ? '' : ' translateX(' + (bb.lz > 50 ? 9 : 6) + 'px)') + ';transition:' + EASE }));
+    pendingBubbles.forEach(bb => objs.push({ key: 'b' + bb.fx + ',' + bb.fy + ',' + bb.label, wrap: b + 'left:' + bb.fx + 'px;top:' + bb.fy + 'px;width:0;height:0;transform-style:preserve-3d;', faces: [], pick: null, hasLabel: true, label: bb.label, hasL2: false, l2: '', l2s: '', pill: bb.pill, seat: bb.seat, me: !!bb.me,
+      anchor: 'position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;transform:translateZ(' + bb.lz + 'px) rotateZ(' + (-rot) + 'deg) rotateX(' + (-TILT) + 'deg) translateZ(' + (170 / z).toFixed(1) + 'px)' + (bb.me ? '' : ' translateX(' + (bb.lz > 50 ? 9 : 6) + 'px)') + LSCALE + ';transition:' + EASE }));
+    // Stable, unique keys: objects keep their DOM elements when others are added or removed.
+    { const seen = {}; objs.forEach(o => { const k0 = o.key || 'x'; seen[k0] = (seen[k0] || 0) + 1; o.key = seen[k0] > 1 ? k0 + '#' + seen[k0] : k0; }); }
     return {
       stage: 'position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d;transform:translate(' + (v.px || 0) + 'px,' + (v.py || 0) + 'px) scale(' + z + ');transition:' + EASE,
       floor: 'position:absolute;left:' + (-W / 2) + 'px;top:' + (-D / 2) + 'px;width:' + W + 'px;height:' + D + 'px;transform-style:preserve-3d;transform:rotateX(' + TILT + 'deg) rotateZ(' + rot + 'deg) translateZ(' + (-(v.lift || 0)) + 'px) translate(' + (W / 2 - cx) + 'px,' + (D / 2 - cy) + 'px);transition:' + EASE,
@@ -574,7 +648,7 @@ class Component extends DCLogic {
     const fxCur = FX ? FX.cur : { title: '', sub: '', open: 0, bub: '', cta: '', ctaCls: 'cta' };
     const seatPt = q => q.chair ? [q.chair[0] + 11, q.chair[1] + 9] : [q.x + q.w / 2, q.y + q.d + 6];
     const tgt = seatPt(S);
-    const ROUTE = [[320, 466], [385, 446], [385, tgt[1] + 16], [tgt[0], tgt[1] + 16], [tgt[0], tgt[1]]];
+    const ROUTE = this.navRoute(tgt, [320, 466]) || [[320, 466], [385, 446], [385, tgt[1] + 16], [tgt[0], tgt[1] + 16], [tgt[0], tgt[1]]];
     const np = Math.min(1, st.navP || 0);
     let routeLen = 0; for (let i = 1; i < ROUTE.length; i++) routeLen += Math.hypot(ROUTE[i][0] - ROUTE[i - 1][0], ROUTE[i][1] - ROUTE[i - 1][1]);
     const navInfo = { done: np >= 1, dist: Math.max(0, Math.round(routeLen * (1 - np) / 12)) + ' m', step: np >= 1 ? 'You\u2019re at ' + S.name : np < 0.25 ? 'Head toward the front desk' : np < 0.55 ? 'Pass the desk, then turn left' : 'Your table is on the ' + (tgt[0] < 385 ? 'left' : 'right'), sub: S.name + ' · ' + (S.amen || ''), arrow: 'transform: rotate(' + (np >= 1 ? 0 : np < 0.25 ? 45 : np < 0.55 ? -90 : (tgt[0] < 385 ? -90 : 90)) + 'deg); transition: transform .4s ease' };
