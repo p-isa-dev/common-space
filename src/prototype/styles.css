@@ -293,7 +293,7 @@ sc-for,sc-if{display:contents}
 @keyframes nfc{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.8);opacity:0}}
 .nfc{position:absolute;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:2px solid #a9583f;animation:nfc 1.2s ease-out infinite;pointer-events:none}
 @keyframes ghostBob{0%,100%{translate:0 0 6px}50%{translate:0 0 13px}}
-@keyframes sitDown{0%{translate:0 0 10px}60%{translate:0 0 -2px}100%{translate:0 0 0}}
+@keyframes sitDown{0%{translate:0 0 0}32%{translate:0 0 44px}64%{translate:0 0 -4px}80%{translate:0 0 4px}100%{translate:0 0 0}}
 .fxt{flex:1;height:34px;border-radius:999px;border:none;background:#f6f0e8;color:#4a3426;font:600 13px Inter,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 1.2px rgba(74,52,38,.25)}.fxt.on{background:#4a3426;color:#f6f0e8;box-shadow:none}
 .dchip{flex:1;height:44px;border:1.5px solid rgba(90,58,42,.18);border-radius:14px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;font:600 13px Inter,sans-serif;color:#4a3426;cursor:pointer;line-height:1.15}
 .dchip span{font:500 11px Inter,sans-serif;color:#8a7362}

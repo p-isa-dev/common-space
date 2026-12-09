@@ -420,7 +420,7 @@ class Component extends DCLogic {
       const fo = { wrap: 'position:absolute;left:' + fx + 'px;top:' + fy + 'px;width:0;height:0;transform-style:preserve-3d;transform:rotateZ(' + A + 'deg) scale3d(' + (seat === 'stool' ? '0.85,0.85,0.85' : '1.3,1.3,1.3') + ');transition:transform ' + (look ? '.55s cubic-bezier(.3,1.4,.5,1) .8s' : '.5s ease') + ';' + (pick ? 'cursor:pointer;' : ''), faces: L, pick: pick || null, hasLabel: false, label: '', hasL2: false, l2: '', l2s: '', anchor: '', pill: '' };
       fo.seat = curSeat;
       if (acc === 'mine') pendingBubbles.push({ fx, fy, seat: curSeat, label: 'me', lz: seat === 'stool' ? 52 : 78, me: true, pill: pillBase + 'padding:' + px(2.5) + ' ' + px(8) + ';border-radius:999px;background:#1f3c9c;color:#f6f0e8;border:' + px(2) + ' solid #f6f0e8;font:800 ' + px(11) + '/1.1 Urbanist,sans-serif;box-shadow:0 ' + px(2) + ' ' + px(5) + ' rgba(20,30,80,.35)' });
-      if (acc === 'mine') { L.forEach(fc => { fc.style += ';transition:opacity .6s ease;opacity:' + (v.ghost ? .4 : 1); }); if (v.ghost) fo.wrap += 'animation:ghostBob 1.8s ease-in-out infinite;'; else if (v.sat) fo.wrap += 'animation:sitDown .9s cubic-bezier(.3,1.25,.5,1) both;'; }
+      if (acc === 'mine') { L.forEach(fc => { fc.style += ';transition:opacity .6s ease;opacity:' + (v.ghost ? .4 : 1); }); if (v.ghost) fo.wrap += 'animation:ghostBob 1.8s ease-in-out infinite;'; else if (v.sat) fo.wrap += 'animation:sitDown 1.4s cubic-bezier(.35,0,.25,1) .15s both;'; }
       if (look) {
         const SAY = ['oop', 'oh hi', 'busy!', 'shh', 'focusing…', 'hm?', '…'];
         pendingBubbles.push({ fx, fy, seat: curSeat, label: SAY[((fx + fy) + (v.sayN || 0)) % SAY.length], lz: seat === 'stool' ? 40 : 64, pill: pillBase.replace('transform:translateX(-50%);', 'transform:none;') + 'padding:' + px(3) + ' ' + px(8) + ';border-radius:' + px(9) + ';background:#e8e0d5;color:#a9583f;border:' + px(2.2) + ' solid #a9583f;font:800 ' + px(11) + '/1.1 Urbanist,sans-serif;transform-origin:0 100%;animation:' + (v.lookOut ? 'bubOut .3s cubic-bezier(.5,-.6,.7,.4) both' : 'bubIn .35s cubic-bezier(.3,1.5,.5,1) 1.3s both') + ';border-bottom-left-radius:' + px(1.5) + ';box-shadow:-' + px(3) + ' ' + px(3) + ' 0 -' + px(1.2) + ' #e8e0d5,-' + px(3) + ' ' + px(3) + ' 0 0 #a9583f' });
@@ -645,10 +645,10 @@ class Component extends DCLogic {
     let cam = { rot: st.rot, tilt: 56, zoom: st.zoom, cx: null, cy: null, persp: 4000 };
     if (fs) cam = { rot: st.frot, tilt: 58, zoom: st.zoom * 2.4, cx: fs.x + fs.w / 2, cy: fs.y + fs.d / 2, persp: 1600 };
     const VZ = q => (q.kind === 'Desks' ? 1.55 : 1.25);
-    if (st.bstep === 3) { const fz = byId[st.sel]; cam = { rot: st.trot, tilt: 58, zoom: VZ(fz), cx: fz.x + fz.w / 2, cy: fz.y + fz.d / 2, persp: 2000 }; }
+    if (st.bstep === 3 && st.bmove) { const fz = byId[st.sel]; cam = { rot: st.trot, tilt: 58, zoom: VZ(fz), cx: fz.x + fz.w / 2, cy: fz.y + fz.d / 2, persp: 2000 }; }
     if (st.fx && st.fxOpen && st.scr === 1) cam = { rot: st.xrot, tilt: st.xtilt, zoom: 0.4, cx: null, cy: null, persp: 4000, fx: true };
     this._shownRot = cam.rot;
-    const ph = st.scr !== 1 ? { stage: '', floor: '', objs: [], labels: [], bubbles: [] } : this.scene({ look: st.look, lookOut: !!st.lookOut, sayN: st.sayN || 0, tv: false, rot: cam.rot, tilt: cam.tilt, zoom: cam.zoom, cx: cam.cx, cy: cam.cy, drag: st.dragging || (cam.fx && st.fdrag), ease: st.fx ? 'transform .8s cubic-bezier(.25,.9,.3,1)' : null, lift: cam.fx ? 300 : 0, px: cam.fx ? 45 : st.bstep === 3 ? 0 : st.px, py: cam.fx ? -55 : st.bstep === 3 ? -181 : st.py, filter: st.openOnly ? 'Open' : 'All', amen: (st.amen || []).slice(), sel: st.noSel ? null : st.sel, stat: st.stat, sat: st.sat, ghost: st.bstep === 1, party: st.party || 4, fadeOthers: st.bstep === 3 ? st.sel : null, occ: st.focus || st.bstep ? st.sel : null });
+    const ph = st.scr !== 1 ? { stage: '', floor: '', objs: [], labels: [], bubbles: [] } : this.scene({ look: st.look, lookOut: !!st.lookOut, sayN: st.sayN || 0, tv: false, rot: cam.rot, tilt: cam.tilt, zoom: cam.zoom, cx: cam.cx, cy: cam.cy, drag: st.dragging || (cam.fx && st.fdrag), ease: st.fx ? 'transform .8s cubic-bezier(.25,.9,.3,1)' : st.bstep === 3 && st.bmove ? 'transform 1.15s cubic-bezier(.45,0,.2,1)' : st.bhide && (st.bstep === 2 || st.bstep === 3) ? 'transform .8s cubic-bezier(.3,.8,.3,1)' : null, lift: cam.fx ? 300 : 0, px: cam.fx ? 45 : st.bstep === 3 || st.bhide ? 0 : st.px, py: cam.fx ? -55 : st.bstep === 3 && st.bmove ? -181 : st.bhide ? 90 : st.py, filter: st.openOnly ? 'Open' : 'All', amen: (st.amen || []).slice(), sel: st.noSel ? null : st.sel, stat: st.stat, sat: st.sat, ghost: st.bstep === 1, party: st.party || 4, fadeOthers: st.bstep === 3 ? st.sel : null, occ: st.focus || st.bstep ? st.sel : null });
     const S = byId[st.sel], SX = st.stat[st.sel];
     const FX = st.scr === 1 && st.fx ? this.floorsView(st, SE) : null;
     const fx = FX ? FX.fx : { stage: '', floors: [], posts: [] };
@@ -969,15 +969,24 @@ class Component extends DCLogic {
           return;
         }
         const id = st.bseat || st.sel, wasOpen = !st.bprev || st.bprev.s === 'open' || st.bprev.s === 'booked';
-        this.setState({ bstep: 2, sat: wasOpen });
+        // 1) "Booked ✓" shows on the sheet, 2) the sheet clears and the camera settles on the table while the cat
+        // hops into the seat, 3) the rest of the floor fades and the table eases into its spot on the receipt.
+        this.setState({ bstep: 2, sat: false, bhide: false });
         clearTimeout(this._bk);
         this._bk = setTimeout(() => {
-          this.setState({ bstep: 3, trot: this.nearRot(-30), focus: null, vrot: 0 });
+          this.setState({ bhide: true, sat: wasOpen });
+          this._bk = setTimeout(() => {
+          const fr = this.state.frot == null ? this.nearRot(-30) : this.state.frot;
+          this.setState({ bstep: 3, bmove: false, trot: fr, vrot: 0 }); // the rest of the floor fades first...
+          this._bk = setTimeout(() => {
+          this.setState({ bmove: true, focus: null }); // ...then the table glides into its spot on the receipt
           this._bk = setTimeout(() => {
             const s2 = Object.assign({}, this.state.stat); if (wasOpen) s2[id] = { s: 'mine-b', t: startLabel, end: endTime, prev: st.bprev && st.bprev.s !== 'open' ? { s: st.bprev.s, t: st.bprev.t } : null };
-            this.setState({ stat: s2, sat: false, bstep: 0, scr: 2, rot: this.state.trot, zoom: 0.54, px: 12, py: -10 }); this.reprint();
-          }, 1150);
-        }, wasOpen ? 1100 : 200);
+            this.setState({ stat: s2, sat: false, bhide: false, bmove: false, bstep: 0, scr: 2, rot: this.state.trot, zoom: 0.54, px: 12, py: -10 }); this.reprint();
+          }, 1250);
+          }, 600);
+          }, wasOpen ? 1900 : 700);
+        }, 550);
       },
       cancelBook: () => { const stat = Object.assign({}, st.stat); if (st.bprev && st.bseat) stat[st.bseat] = st.bprev; this.setState({ stat, bstep: 0, bseat: null, bprev: null }); },
       cardHide: !st.focus && !st.bstep ? 'opacity: 0; transform: translateY(30px); pointer-events: none; transition: opacity .3s ease, transform .35s ease;' : 'transform: none; transition: opacity .3s ease, transform .4s cubic-bezier(.2,.9,.3,1);',
@@ -1038,7 +1047,7 @@ class Component extends DCLogic {
       partyUp: () => this.setState({ party: Math.min(12, (this.state.party || 4) + 1) }),
       get cardTop() { return this.uiFade + ' ' + this.cardHide; },
       get grainStyle() { return this.glowOp + ' ' + this.grainMask; },
-      uiFade: st.bstep === 3 ? 'opacity: 0; transition: opacity .35s ease; pointer-events: none;' : 'transition: opacity .35s ease;',
+      uiFade: st.bstep === 3 || (st.bstep === 2 && st.bhide) ? 'opacity: 0; transition: opacity .35s ease; pointer-events: none;' : 'transition: opacity .35s ease;',
       vDown: e => { this._vd = { x: e.clientX, base: st.vrot || 0, k: this.k(e) }; try { e.currentTarget.setPointerCapture(e.pointerId); } catch (er) {} this.setState({ vdrag: true }); },
       vMove: e => { const d = this._vd; if (!d) return; this.setState({ vrot: d.base + (e.clientX - d.x) * d.k * 0.6 }); },
       vUp: () => { if (!this._vd) return; this._vd = null; this.setState({ vdrag: false }); },
@@ -1288,7 +1297,7 @@ class Component extends DCLogic {
   }
   go(i) {
     const prevScr = this.state.scr;
-    if (this.state.bstep && i !== 1) { clearTimeout(this._bk); this.setState({ bstep: 0, sat: false }); }
+    if (this.state.bstep && i !== 1) { clearTimeout(this._bk); this.setState({ bstep: 0, sat: false, bhide: false, bmove: false }); }
     this.setState({ scr: i });
     if (i === 2) { clearTimeout(this._bc); this.setState({ bcScan: 0, bcHold: false }); this.reprint(); }
     if (i === 3) { try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { this._ac = this._ac || new AC(); if (this._ac.state === 'suspended') this._ac.resume(); } } catch (er) {} if (!((this.state.ck === 1 || this.state.ck === 3) && prevScr !== 7)) this.replayCk(); }
