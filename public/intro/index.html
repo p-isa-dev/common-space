@@ -23,6 +23,19 @@ figure:nth-child(2) .riso{animation-delay:0s,-1.6s}
 @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 @keyframes phoneIn{from{opacity:0;transform:translateY(60px) scale(.96)}to{opacity:1;transform:none}}
 .reveal{width:100%;aspect-ratio:376/840;border:0;padding:0;background:transparent;cursor:pointer;opacity:0}.dot:focus-visible{outline:3px solid #f6f0e8;outline-offset:3px}
+.deck{overflow:hidden}
+.halfPhoneIn{animation:halfUp .9s cubic-bezier(.2,.9,.3,1) .35s both;transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.halfPhone:hover .halfPhoneIn,.halfPhone:focus-visible .halfPhoneIn{transform:translateY(-18px)}.halfPhone:focus-visible{outline:3px solid #f6f0e8;outline-offset:4px}
+@keyframes halfUp{from{transform:translateY(70%)}to{transform:none}}
+.hdr{display:flex;flex-direction:column;gap:clamp(8px,1.4vh,18px);margin-top:0;transition:margin .9s cubic-bezier(.2,.9,.3,1);animation:rise .7s cubic-bezier(.2,.9,.3,1) both}
+.hdrT{margin:0;font:800 clamp(30px,min(3.4vw,6vh),92px)/1 'Bricolage Grotesque',Inter,sans-serif;color:#f6f0e8;max-height:1.2em;overflow:hidden;transition:max-height .9s cubic-bezier(.2,.9,.3,1),opacity .5s ease}
+.kpRow{display:flex;align-items:baseline;gap:6px 16px;flex-wrap:wrap}
+.kpK{margin:0;font:800 clamp(11px,min(.9vw,1.6vh),22px) Inter,sans-serif;letter-spacing:.14em;color:#f6d9c7;transition:font-size .9s cubic-bezier(.2,.9,.3,1)}
+.kpS{margin:0;font:700 clamp(18px,min(1.7vw,3vh),44px)/1.2 'Bricolage Grotesque',Inter,sans-serif;color:#f6f0e8;max-width:none;transition:font-size .9s cubic-bezier(.2,.9,.3,1)}
+.hdr.big{margin-top:max(14vh,60px)}.hdr.big .hdrT{max-height:0;opacity:0}
+.hdr.big .kpRow{flex-direction:column;align-items:flex-start}
+.hdr.big .kpK{font-size:clamp(14px,min(1.3vw,2.3vh),30px)}
+.hdr.big .kpS{font-size:clamp(40px,min(5.6vw,9.6vh),150px);line-height:1.04;max-width:16ch}
 @media (max-width: 760px){.rnote{position:static!important;max-width:none!important;margin-top:12px!important}}
 @media (prefers-reduced-motion: reduce){.riso,.logo,.rise,.pop,.phoneIn{animation:none}}
 </style>
@@ -48,13 +61,13 @@ html,body{background:#c14a29}
 </button>
 </section>
 <div class="painHdr">
-<header class="rise" style="display: flex; flex-direction: column; gap: clamp(8px, 1.4vh, 18px)">
-<h1 style="margin: 0; font: 800 clamp(30px, min(3.4vw, 6vh), 92px)/1 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">One workday, two ways</h1>
-<div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap"><p style="margin: 0; font: 800 clamp(11px, min(.9vw, 1.6vh), 22px) Inter, sans-serif; letter-spacing: .14em; color: #f6d9c7">KEY PROBLEM</p><p style="margin: 0; font: 700 clamp(18px, min(1.7vw, 3vh), 44px)/1.2 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">IWs struggle daily when securing places to work.</p></div>
+<header class="hdr" id="hdr">
+<h1 class="hdrT">One workday, two ways</h1>
+<div class="kpRow"><p class="kpK">KEY PROBLEM</p><p class="kpS">Independent workers struggle daily when securing places to work.</p></div>
 </header>
 <p class="rise rnote" style="position: absolute; left: clamp(20px, 3.5vw, 110px); bottom: clamp(20px, 2.4vw, 56px); z-index: 2; max-width: min(30vw, 460px); margin: 0; display: flex; align-items: center; gap: 10px; font: 600 clamp(11px, min(.85vw, 1.5vh), 20px)/1.35 Inter, sans-serif; color: #f6d9c7; animation-delay: .3s"><svg viewBox="0 0 24 24" aria-hidden="true" style="flex: none; width: 1.5em; height: 1.5em"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"></path><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg><span>Insights from <b style="color: #f6f0e8">12+ interviews</b> with independent workers and <b style="color: #f6f0e8">3</b> with space providers</span></p>
 </div>
-<section class="slide" data-slide="1">
+<section class="slide" data-slide="2">
 <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(24px, 3vw, 80px); width: 100%">
 <article style="flex: 1 1 520px; max-width: 980px; min-width: 0; display: flex; flex-direction: column; gap: clamp(14px, 2.2vh, 32px)">
 <div class="rise" style="display: flex; gap: clamp(12px, 1vw, 22px); align-items: flex-start"><span class="pop" style="flex: none; width: clamp(40px, min(3.4vw, 6vh), 88px); height: clamp(40px, min(3.4vw, 6vh), 88px); border-radius: 50%; background: #f6f0e8; color: #c14a29; display: flex; align-items: center; justify-content: center; font: 800 clamp(20px, min(1.8vw, 3.2vh), 46px) 'Bricolage Grotesque', Inter, sans-serif">1</span><h2 style="margin: .1em 0 0; font: 800 clamp(24px, min(2.6vw, 4.6vh), 64px)/1.15 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">People fear arriving to a full space.</h2></div>
@@ -72,7 +85,7 @@ html,body{background:#c14a29}
 </div>
 </aside>
 </div>
-</section><section class="slide" data-slide="2">
+</section><section class="slide" data-slide="3">
 <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(24px, 3vw, 80px); width: 100%">
 <article style="flex: 1 1 520px; max-width: 980px; min-width: 0; display: flex; flex-direction: column; gap: clamp(14px, 2.2vh, 32px)">
 <div class="rise" style="display: flex; gap: clamp(12px, 1vw, 22px); align-items: flex-start"><span class="pop" style="flex: none; width: clamp(40px, min(3.4vw, 6vh), 88px); height: clamp(40px, min(3.4vw, 6vh), 88px); border-radius: 50%; background: #f6f0e8; color: #c14a29; display: flex; align-items: center; justify-content: center; font: 800 clamp(20px, min(1.8vw, 3.2vh), 46px) 'Bricolage Grotesque', Inter, sans-serif">2</span><h2 style="margin: .1em 0 0; font: 800 clamp(24px, min(2.6vw, 4.6vh), 64px)/1.15 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">Libraries need a check-in that fits the front desk.</h2></div>
@@ -90,7 +103,7 @@ html,body{background:#c14a29}
 </div>
 </aside>
 </div>
-</section><section class="slide" data-slide="3">
+</section><section class="slide" data-slide="4">
 <div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(24px, 3vw, 80px); width: 100%">
 <article style="flex: 1 1 520px; max-width: 980px; min-width: 0; display: flex; flex-direction: column; gap: clamp(14px, 2.2vh, 32px)">
 <div class="rise" style="display: flex; gap: clamp(12px, 1vw, 22px); align-items: flex-start"><span class="pop" style="flex: none; width: clamp(40px, min(3.4vw, 6vh), 88px); height: clamp(40px, min(3.4vw, 6vh), 88px); border-radius: 50%; background: #f6f0e8; color: #c14a29; display: flex; align-items: center; justify-content: center; font: 800 clamp(20px, min(1.8vw, 3.2vh), 46px) 'Bricolage Grotesque', Inter, sans-serif">3</span><h2 style="margin: .1em 0 0; font: 800 clamp(24px, min(2.6vw, 4.6vh), 64px)/1.15 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">People don’t feel their table is safe if they step away.</h2></div>
@@ -109,7 +122,17 @@ html,body{background:#c14a29}
 </aside>
 </div>
 </section>
-<nav aria-label="Slides" style="display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; z-index: 1">
+<section class="slide" data-slide="5">
+<div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: clamp(12px, 2vh, 28px); max-width: min(52vw, 900px); padding-bottom: 8vh">
+<p class="rise" style="margin: 0; font: 800 clamp(11px, min(.9vw, 1.6vh), 22px) Inter, sans-serif; letter-spacing: .14em; color: #f6d9c7">TRY THE PROTOTYPE</p>
+<h2 class="rise" style="margin: 0; font: 800 clamp(34px, min(4.4vw, 7.6vh), 120px)/1.02 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8; animation-delay: .12s">Find your seat in Common Space.</h2>
+<p class="rise" style="margin: 0; font: 600 clamp(15px, min(1.3vw, 2.3vh), 34px)/1.4 Inter, sans-serif; color: #f6f0e8; animation-delay: .24s">Tap the phone, or open <a href="https://common-space-vite.vercel.app/" target="_blank" rel="noopener" style="color: #f6f0e8; text-decoration-thickness: 2px; text-underline-offset: 4px">common-space-vite.vercel.app</a></p>
+</div>
+<a class="halfPhone" href="https://common-space-vite.vercel.app/" target="_blank" rel="noopener" aria-label="Open the Common Space prototype" style="position: absolute; right: clamp(28px, 8vw, 220px); bottom: 0; width: clamp(240px, min(26vw, 40vh), 460px); height: calc(clamp(240px, min(26vw, 40vh), 460px) * 1.12); overflow: hidden; display: block; z-index: 1">
+<span class="halfPhoneIn" style="display: block; box-sizing: border-box; width: 100%; padding: clamp(8px, .7vw, 14px); border-radius: clamp(34px, 3vw, 60px); background: #2b211b; box-shadow: 0 30px 70px rgba(40,15,5,.4)"><img src="/intro/app-home.jpg" alt="" style="display: block; width: 100%; aspect-ratio: 390 / 844; border-radius: clamp(26px, 2.4vw, 48px)"></span>
+</a>
+</section>
+<nav aria-label="Slides" style="margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; z-index: 1">
 <span id="dots" style="display: flex; gap: 10px"></span>
 <span style="margin-left: 10px; font: 600 clamp(11px, min(.8vw, 1.4vh), 18px) Inter, sans-serif; color: #f6d9c7">Use ← → to move · F for full screen</span>
 </nav>
@@ -117,22 +140,25 @@ html,body{background:#c14a29}
 
 <script>
 (function(){
-  var slides=[].slice.call(document.querySelectorAll('.slide')), hdr=document.querySelector('.painHdr'), dots=document.getElementById('dots');
-  var L=['Title','Pain point 1: full space','Pain point 2: check-in','Pain point 3: stepping away'], cur=0, shown=false, run=0;
+  var secs=[].slice.call(document.querySelectorAll('.slide')), hdr=document.querySelector('.painHdr'), hd=document.getElementById('hdr'), dots=document.getElementById('dots'), N=6;
+  function secFor(i){return document.querySelector('.slide[data-slide="'+i+'"]')}
+  function isPain(i){return i>=2&&i<=4}
+  var L=['Title','Key problem','Pain point 1: full space','Pain point 2: check-in','Pain point 3: stepping away','Try the prototype'], cur=0, shown=false, run=0;
   L.forEach(function(l,i){var b=document.createElement('button');b.className='dot';b.setAttribute('aria-label',l);b.onclick=function(){go(i,false)};dots.appendChild(b)});
   function render(){
     run++;
-    slides.forEach(function(s,i){s.classList.toggle('on',i===cur)});
-    hdr.classList.toggle('on',cur>0);
-    var sl=slides[cur], ui=sl.querySelector('.ui'), hid=sl.querySelector('.hid');
-    slides.forEach(function(s){var u=s.querySelector('.ui');if(u&&u!==ui){u.classList.remove('on');var im=u.querySelector('.uiImg');if(im)im.removeAttribute('src')}});
+    var sl=secFor(cur);
+    secs.forEach(function(s){s.classList.toggle('on',s===sl)});
+    hdr.classList.toggle('on',cur>=1&&cur<=4); hd.classList.toggle('big',cur===1);
+    var ui=sl&&sl.querySelector('.ui'), hid=sl&&sl.querySelector('.hid');
+    secs.forEach(function(s){var u=s.querySelector('.ui');if(u&&u!==ui){u.classList.remove('on');var im=u.querySelector('.uiImg');if(im)im.removeAttribute('src')}});
     if(ui){ui.classList.toggle('on',shown);hid.classList.toggle('off',shown);var im=ui.querySelector('.uiImg');if(shown)im.src=im.getAttribute('data-src')+'?run='+run;else im.removeAttribute('src')}
     [].forEach.call(dots.children,function(d,i){var on=i===cur;d.setAttribute('aria-current',on?'step':'false');d.style.cssText='width:'+(on?34:12)+'px;height:12px;padding:0;border:0;border-radius:999px;cursor:pointer;transition:width .3s ease,background .3s ease;background:'+(on?'#f6f0e8':'rgba(246,240,232,.35)')});
     history.replaceState(null,'','#'+cur+(shown?'r':''));
   }
   function go(i,s){cur=i;shown=s;render()}
-  function next(){if(cur>=1&&!shown)go(cur,true);else if(cur<slides.length-1)go(cur+1,false)}
-  function prev(){if(cur>=1&&shown)go(cur,false);else if(cur>0)go(cur-1,cur-1>=1)}
+  function next(){if(isPain(cur)&&!shown)go(cur,true);else if(cur<N-1)go(cur+1,false)}
+  function prev(){if(isPain(cur)&&shown)go(cur,false);else if(cur>0)go(cur-1,isPain(cur-1))}
   document.getElementById('startBtn').onclick=next;
   [].forEach.call(document.querySelectorAll('[data-reveal]'),function(b){b.onclick=function(){go(cur,true)}});
   var fs=document.getElementById('fs'),t;
@@ -149,7 +175,7 @@ html,body{background:#c14a29}
   function wake(){fs.classList.remove('hide');clearTimeout(t);t=setTimeout(function(){fs.classList.add('hide')},3000)}
   ['mousemove','touchstart','keydown'].forEach(function(n){document.addEventListener(n,wake,{passive:true})});wake();
   if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});
-  var h=(location.hash||'').match(/^#(\d)(r?)$/); if(h&&+h[1]<slides.length){cur=+h[1];shown=!!h[2]&&cur>0}
+  var h=(location.hash||'').match(/^#(\d)(r?)$/); if(h&&+h[1]<N){cur=+h[1];shown=!!h[2]&&isPain(cur)}
   render();
 })();
 </script>
