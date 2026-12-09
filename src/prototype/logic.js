@@ -146,7 +146,7 @@ class Component extends DCLogic {
         'width:' + h + 'px;height:' + d.toFixed(1) + 'px;background:' + sd + ';transform:translateX(' + w.toFixed(1) + 'px) rotateY(-90deg)'] };
     };
     const OPEN = '#e8e0d5', OPS = '#dcd3c8', TAKEN = '#d9a548', TKS = '#c99a42', USE = '#c8714f', USS = '#b9664a', SHELF = '#e8e0d5', SHS = '#dcd3c8', ROOM = '#fbf8f2', DESK = '#e8e0d5', DSS = '#dcd3c8';
-    const ST = { open: [OPEN, OPS], booked: [TAKEN, TKS], inuse: [USE, USS], 'mine-in': ['#2b2725', '#3a3532'], 'mine-b': ['#2b2725', '#3a3532'] };
+    const ST = { open: [OPEN, OPS], booked: [TAKEN, TKS], inuse: [USE, USS], 'mine-in': ['#2b2725', '#3a3532'], 'mine-b': ['#2b2725', '#3a3532'], 'mine-c': ['#2b2725', '#3a3532'] };
     const f1 = SE.map(q => { const c = ST[st.stat[q.id].s] || ST.open; return box(q.x, q.y, q.w, q.d, q.kind === 'Pods' ? 14 : 7, c[0], c[1]); });
     f1.push(box(400, 392, 150, 40, 9, DESK, DSS), box(560, 330, 60, 120, 12, ROOM, '#e7e0d4'), box(130, 440, 120, 20, 16, SHELF, SHS));
     const f2 = [];
@@ -197,14 +197,14 @@ class Component extends DCLogic {
       { id: 'T6', kind: D, name: 'T6', x: 262, y: 200, w: 96, d: 58, h: 18, chair: [299, 176], amen: 'Shared table · Outlets', rule: dr, view: { r: 180, ex: 310, ey: 166, desc: 'Facing the front desk' } },
       { id: 'T7', kind: D, name: 'T7', x: 150, y: 270, w: 96, d: 58, h: 18, chair: [187, 336], amen: 'Shared table · Near front desk', rule: dr, view: { r: 0, ex: 198, ey: 366, desc: 'Facing the windows' } },
       { id: 'T8', kind: D, name: 'T8', x: 262, y: 270, w: 96, d: 58, h: 18, chair: [299, 336], amen: 'Shared table · Outlets', rule: dr, view: { r: 0, ex: 310, ey: 366, desc: 'Facing the windows' } },
-      { id: 'PA', kind: P, name: 'Pod A', x: 18, y: 170, w: 74, d: 84, h: 44, amen: '1 seat · Best for solo calls', rule: '2 h max · can be booked alongside a desk', view: { r: -90, ex: 104, ey: 212, desc: 'Looking out from the pod' } },
-      { id: 'PB', kind: P, name: 'Pod B', x: 18, y: 272, w: 74, d: 110, h: 44, amen: '2 seats · Divider between seats', rule: '2 h max · can be booked alongside a desk', view: { r: -90, ex: 104, ey: 327, desc: 'Looking out from the pod' } },
+      { id: 'PA', kind: P, name: 'Pod A', x: 18, y: 170, w: 74, d: 84, h: 44, amen: '1 seat · Best for solo calls', rule: '2 h max · one table or pod at a time', view: { r: -90, ex: 104, ey: 212, desc: 'Looking out from the pod' } },
+      { id: 'PB', kind: P, name: 'Pod B', x: 18, y: 272, w: 74, d: 110, h: 44, amen: '2 seats · Divider between seats', rule: '2 h max · one table or pod at a time', view: { r: -90, ex: 104, ey: 327, desc: 'Looking out from the pod' } },
       { id: 'R3', kind: R, name: 'Room 3', x: 490, y: 50, w: 100, d: 70, h: 18, zone: [454, 14, 172, 150], amen: 'Seats 12 · Screen · Whiteboard', rule: 'Groups of 4+ only · 1 h max', view: { r: -90, ex: 476, ey: 85, desc: 'Facing the room screen' } },
       { id: 'SB', kind: R, name: 'Studio B', x: 505, y: 200, w: 70, d: 50, h: 18, zone: [454, 176, 172, 104], amen: 'Soundproof · Screen · Ring light', rule: '$5 / hr · 1 h max', view: { r: -90, ex: 488, ey: 225, desc: 'Facing the room screen' } }
     ];
   }
   tvLine(x) {
-    const k = x.s === 'mine-b' ? 'booked' : x.s === 'mine-in' ? 'inuse' : x.s;
+    const k = x.s === 'mine-b' || x.s === 'mine-c' ? 'booked' : x.s === 'mine-in' ? 'inuse' : x.s;
     const bg = { open: '#e8e0d5', booked: '#d9a548', inuse: '#c8714f' }[k];
     const fg = k === 'inuse' ? '#e8e0d5' : '#a9583f';
     return { k, bg, fg, t: k === 'open' ? '' : k === 'booked' ? x.t : (x.s === 'mine-in' ? x.end : x.t) };
@@ -504,8 +504,8 @@ class Component extends DCLogic {
       curSeat = s.id;
       const x = v.stat[s.id];
       let key = x.s;
-      if (v.tv) key = key === 'mine-b' ? 'booked' : key === 'mine-in' ? 'inuse' : key;
-      else if (key === 'mine-b' || key === 'mine-in') key = 'mine';
+      if (v.tv) key = key === 'mine-b' || key === 'mine-c' ? 'booked' : key === 'mine-in' ? 'inuse' : key;
+      else if (key === 'mine-b' || key === 'mine-in' || key === 'mine-c') key = 'mine';
       const amDim = !v.tv && !!(v.amen && v.amen.length) && !v.amen.every(k => AMRX[k].test((s.amen || '') + ' ' + s.name));
       const dim = amDim || !v.tv && (v.filter === 'Open' ? !(x.s === 'open' || /^mine/.test(x.s) || v.sel === s.id && v.ghost) : v.filter !== 'All' && s.kind !== v.filter);
       if (dim) key = 'dim';
@@ -689,7 +689,17 @@ class Component extends DCLogic {
     const ts = st.ts == null ? 8 : st.ts, te = st.te == null ? 16 : st.te;
     const startMin = 480 + ts * 15, endMin = 480 + te * 15;
     const startLabel = fmtT(startMin), endTime = fmtT(endMin);
-    const MAXS = (() => { const mt = /(\d+)\s*h max/.exec(S.rule || ''); return mt ? +mt[1] * 4 : 16; })();
+    // One table at a time: a desk or pod you've booked is your table. While you hold one, another desk or
+    // pod can't be booked until you release it, but a call room can be added for up to 30 minutes.
+    const isTableKind = k => byId[k] && byId[k].kind !== 'Call rooms';
+    const mineId = Object.keys(st.stat).find(k => isTableKind(k) && /^mine-(b|in)$/.test(st.stat[k].s) && !(st.bstep && k === st.bseat)) || null;
+    const callId = Object.keys(st.stat).find(k => st.stat[k] && st.stat[k].s === 'mine-c') || null;
+    const mineS = mineId ? byId[mineId] : null;
+    const isCallRoom = S.kind === 'Call rooms';
+    const addOn = !!mineId && isCallRoom;
+    const blocked = !!mineId && !isCallRoom && st.sel !== mineId && !/^mine/.test(SX.s);
+    const callBlocked = addOn && !!callId && callId !== st.sel;
+    const MAXS = addOn ? 2 : (() => { const mt = /(\d+)\s*h max/.exec(S.rule || ''); return mt ? +mt[1] * 4 : 16; })();
     const rate = (() => { const mt = /\$(\d+(?:\.\d+)?)/.exec(S.rule || ''); return mt ? +mt[1] : 0; })();
     const durMin = endMin - startMin, durText = (durMin >= 60 ? Math.floor(durMin / 60) + ' h' : '') + (durMin % 60 ? ' ' + (durMin % 60) + ' min' : '');
     const NS = 40, pct = q => (q / NS * 100).toFixed(2) + '%';
@@ -715,7 +725,25 @@ class Component extends DCLogic {
       h2Cls: 'tlhd' + (st.limOn && st.limWhich === 'e' ? ((st.limHit || 0) % 2 ? ' hbA' : ' hbB') : ''),
       atMax: te - ts >= MAXS, maxShort: (MAXS / 4) + 'h max',
       rangeLabel: startLabel + '–' + endTime,
-      tl, durText, startLabel, limCls: st.limOn ? ((st.limHit || 0) % 2 ? 'limA' : 'limB') : '', maxLabel: (MAXS / 4) + ' h max', maxNote: (MAXS / 4) + ' h max per booking', ruleLine: S.rule || '',
+      tl, durText, startLabel, limCls: st.limOn ? ((st.limHit || 0) % 2 ? 'limA' : 'limB') : '', maxLabel: (MAXS / 4) + ' h max', maxNote: (MAXS / 4) + ' h max per booking', ruleLine: blocked ? 'You have ' + mineS.name + ' · one table at a time' : callBlocked ? 'You have ' + byId[callId].name + ' booked for a call' : addOn ? 'Up to 30 min · alongside your ' + mineS.name : (S.rule || ''),
+      oneAsk: !!st.oneAsk && blocked,
+      oneTitle: mineS ? 'You already have ' + mineS.name : '',
+      oneSub: mineS ? 'One table at a time. Release ' + mineS.name + ' to book ' + S.name + ', or add a call room for up to 30 min.' : '',
+      oneKeepLabel: mineS ? 'Keep ' + mineS.name : '',
+      oneReleaseLabel: mineS ? 'Release ' + mineS.name + ' & book ' + S.name : '',
+      oneKeep: () => this.setState({ oneAsk: false }),
+      oneRelease: () => {
+        const s3 = Object.assign({}, this.state.stat); s3[mineId] = { s: 'open' };
+        this.setState({ stat: s3, oneAsk: false, ck: 0, brk: false, ext: 0, warn: null, endAsk: false }, () => { try { this.renderVals().book(); } catch (er) {} });
+      },
+      oneCall: () => {
+        const cr = SE.filter(q => q.kind === 'Call rooms'), pick = cr.find(q => (this.state.stat[q.id] || {}).s === 'open') || cr[0];
+        this.setState({ oneAsk: false }); if (pick) this.focusSeat(pick.id, 'table');
+      },
+      callDoneOn: !!st.callDone,
+      callDoneTitle: st.callDone ? st.callDone.name + ' is yours' : '',
+      callDoneSub: st.callDone ? st.callDone.t + '–' + st.callDone.end + ' · ' + st.callDone.mins + '-min call. ' + st.callDone.with + ' stays booked for you.' : '',
+      callDoneClose: () => this.setState({ callDone: null }),
       priceTag: rate ? '$' + rate + ' / hr' : 'Free',
       priceBadge: 'font: 700 11px Inter, sans-serif; letter-spacing: .02em; padding: 3px 8px; border-radius: 999px; ' + (rate ? 'background: #2b2725; color: #f6f0e8' : 'background: rgba(125,159,98,.18); color: #4f6e3a; box-shadow: inset 0 0 0 1.2px rgba(95,127,72,.5)'),
       priceTotal: rate ? '$' + (rate * (endMin - startMin) / 60).toFixed(2) : 'Free',
@@ -853,9 +881,11 @@ class Component extends DCLogic {
         this.setState({ px: clamp(d.px + dx, -220, 220), py: clamp(d.py + dy, -180, 180) });
       },
       mUp: e => { if (this._pts && e) delete this._pts[e.pointerId]; if (!this._pts || Object.keys(this._pts).length < 2) this._pinch = null; this._drag = null; if (this.state.dragging) this.setState({ dragging: false }); },
-      ctaCls: /^mine/.test(SX.s) ? 'cta off' : 'cta',
-      bookLabel: SX.s === 'open' ? 'Book ' + S.name + ' · ' + (rate ? '$' + rate + ' / hr' : 'Free') : SX.s === 'inuse' ? 'Book ' + S.name + ' · free from ' + SX.t : SX.s === 'booked' ? 'Book ' + S.name + ' · other times' : /^mine/.test(SX.s) ? S.name + ' is yours ✓' : S.name + ' isn\u2019t free right now',
+      ctaCls: /^mine/.test(SX.s) || callBlocked ? 'cta off' : 'cta',
+      bookLabel: blocked ? 'One table at a time · you have ' + mineS.name : callBlocked ? 'You already have ' + byId[callId].name : addOn && (SX.s === 'open' || SX.s === 'booked') ? 'Add ' + S.name + ' · up to 30 min' : SX.s === 'open' ? 'Book ' + S.name + ' · ' + (rate ? '$' + rate + ' / hr' : 'Free') : SX.s === 'inuse' ? 'Book ' + S.name + ' · free from ' + SX.t : SX.s === 'booked' ? 'Book ' + S.name + ' · other times' : /^mine/.test(SX.s) ? S.name + ' is yours ✓' : S.name + ' isn\u2019t free right now',
       book: () => {
+        if (blocked) { this.setState({ oneAsk: true }); return; }
+        if (callBlocked) return;
         if (/^mine/.test(SX.s) || st.bstep) return;
         const id = st.sel, stat = Object.assign({}, st.stat);
         if (SX.s === 'open' || SX.s === 'booked') stat[id] = { s: 'mine-in', t: startLabel, end: endTime };
@@ -863,11 +893,23 @@ class Component extends DCLogic {
         const bl0 = (BOOKED[id] || []).map(b => b.slice()); if (SX.s === 'inuse') bl0.push([0, slotOf(SX.t, true)]); if (SX.s === 'booked') { const a = slotOf(SX.t); if (!bl0.some(b => a >= b[0] && a < b[1])) bl0.push([a, Math.min(40, a + 6)]); }
         let a0 = 8; for (let pass = 0; pass < 3; pass++) for (const bk of bl0) if (a0 >= bk[0] && a0 < bk[1]) a0 = bk[1];
         let e0 = Math.min(40, a0 + MAXS); for (const bk of bl0) if (bk[0] >= a0 && bk[0] < e0) e0 = bk[0];
-        const fLen = e0 - a0, fr = [a0, fLen > 1 ? e0 - Math.max(1, Math.round(fLen / 4)) : e0];
+        const fLen = e0 - a0, fr = [a0, addOn || fLen <= 1 ? e0 : e0 - Math.max(1, Math.round(fLen / 4))]; // call room add-on: the full 30 min
         this.setState({ stat, bstep: 1, bprev: SX, bseat: id, sat: false, ts: fr[0], te: fr[1] });
       },
       confirm: () => {
         if (st.bstep !== 1) return;
+        if (addOn) { // a call room alongside your table: an add-on, no ticket or session hand-off
+          const id = st.bseat || st.sel;
+          this.setState({ bstep: 2, sat: false });
+          clearTimeout(this._bk);
+          this._bk = setTimeout(() => {
+            const s2 = Object.assign({}, this.state.stat); s2[id] = { s: 'mine-c', t: startLabel, end: endTime };
+            this.setState({ stat: s2, bstep: 0, bseat: null, bprev: null, focus: null, noSel: true, rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10,
+              callDone: { id, name: S.name, t: startLabel, end: endTime, mins: endMin - startMin, with: mineS.name } });
+            if (this.buzz) this.buzz([18, 70, 32]);
+          }, 700);
+          return;
+        }
         const id = st.bseat || st.sel, wasOpen = !st.bprev || st.bprev.s === 'open' || st.bprev.s === 'booked';
         this.setState({ bstep: 2, sat: wasOpen });
         clearTimeout(this._bk);
