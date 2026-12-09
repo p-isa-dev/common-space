@@ -10,13 +10,18 @@ const DESIGN_H = 800;  // shortest height at which every screen lays out cleanly
 const COLUMN = 480;    // the app's max column width (see the root style in template.js)
 
 export default function Mobile() {
-  const { w, h } = useViewport();
+  const { w, h: vh, safeTop, safeBottom } = useViewport();
+  // Keep the app clear of the notch and the Home indicator (they're 0 in a normal browser tab).
+  // The app already leaves 35px at the top for a status bar, so only the excess is added. The
+  // bottom buttons sit 30px up, so only the part of the Home indicator area above that is reserved.
+  const top = Math.max(0, safeTop - 35), bottom = Math.max(0, safeBottom - 12);
+  const h = vh - top - bottom;
   const s = Math.min(1, h / DESIGN_H);
   const bw = w / s, bh = h / s;                 // the box the app lays out in, in design px
   const side = Math.max(0, (bw - COLUMN) / 2);  // empty space either side of the column on wide screens
   return (
-    <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#f3eee6' }}>
-      <div style={{ position: 'absolute', left: 0, top: 0, width: bw, height: bh, transform: s < 1 ? `scale(${s})` : undefined, transformOrigin: '0 0' }}>
+    <div className="paper" style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
+      <div style={{ position: 'absolute', left: 0, top, width: bw, height: bh, transform: s < 1 ? `scale(${s})` : undefined, transformOrigin: '0 0' }}>
         <CommonSpace />
         {/* just left of the DEMO pill */}
         <FullscreenButton style={{ position: 'absolute', top: 7, right: side + 70 }} label="Full screen" />

@@ -2,17 +2,31 @@
 // or the page enters/leaves fullscreen.
 import { useEffect, useState } from 'react';
 
+// Safe-area insets (notch, Home indicator) as resolved by CSS env().
+let probe = null;
+function insets() {
+  if (!probe) {
+    probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;' +
+      'padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)';
+    document.body.appendChild(probe);
+  }
+  const cs = getComputedStyle(probe);
+  return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
+}
+
 const read = () => {
   const vv = window.visualViewport;
+  const ins = insets();
   // visualViewport shrinks while pinch-zoomed; innerWidth/Height are the layout viewport.
-  return { w: window.innerWidth, h: Math.round(vv && vv.scale === 1 ? vv.height : window.innerHeight) };
+  return { w: window.innerWidth, h: Math.round(vv && vv.scale === 1 ? vv.height : window.innerHeight), safeTop: ins.top, safeBottom: ins.bottom };
 };
 
 export function useViewport() {
   const [vp, setVp] = useState(read);
   useEffect(() => {
     let raf = 0;
-    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setVp(v => { const n = read(); return n.w === v.w && n.h === v.h ? v : n; })); };
+    const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => setVp(v => { const n = read(); return n.w === v.w && n.h === v.h && n.safeTop === v.safeTop && n.safeBottom === v.safeBottom ? v : n; })); };
     const evs = [[window, 'resize'], [window, 'orientationchange'], [document, 'fullscreenchange'], [document, 'webkitfullscreenchange']];
     evs.forEach(([t, e]) => t.addEventListener(e, on));
     if (window.visualViewport) window.visualViewport.addEventListener('resize', on);
