@@ -4,7 +4,7 @@
 // loading screen gets an orange status bar and the paper screens get paper.
 const PAPER = '#d4c9bd'; // average colour of the paper texture
 
-let strip = null, meta = null, last = '', raf = 0;
+let strip = null, meta = null, last = '', lastBottom = '', raf = 0;
 
 function ensure() {
   if (!meta) {
@@ -26,8 +26,8 @@ function colourAt(x, y) {
     if (el === strip) continue;
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || +cs.opacity < 0.5) continue;
+    if (el.classList && el.classList.contains('paper')) return PAPER; // texture over a base colour
     if (opaque(cs.backgroundColor)) return cs.backgroundColor;
-    if (el.classList && el.classList.contains('paper')) return PAPER;
   }
   return PAPER;
 }
@@ -35,14 +35,27 @@ function colourAt(x, y) {
 function apply() {
   raf = 0;
   ensure();
+  const root = document.documentElement;
+  // Top: status bar area and page background.
   const top = strip.getBoundingClientRect().height;
   const c = colourAt(window.innerWidth / 2, top + 2);
-  if (c === last) return;
-  last = c;
-  meta.setAttribute('content', c);
-  strip.style.background = c;
-  document.documentElement.style.background = c;
-  document.body.style.background = c;
+  if (c !== last) {
+    last = c;
+    meta.setAttribute('content', c);
+    strip.style.background = c;
+    root.style.background = c;
+    document.body.style.background = c;
+  }
+  // Bottom: the strip kept clear for the Home indicator (see routes/Mobile.jsx) takes the colour of the
+  // bottom of the screen; paper keeps its texture.
+  const col = document.querySelector('#root .scr');
+  const bottomY = col ? col.getBoundingClientRect().bottom - 2 : window.innerHeight - 2;
+  const b = colourAt(window.innerWidth / 2, bottomY);
+  if (b !== lastBottom) {
+    lastBottom = b;
+    root.style.setProperty('--cs-edge', b);
+    root.dataset.edge = b === PAPER ? 'paper' : 'solid';
+  }
 }
 
 // Call after anything that might change the screen; work is batched to once per frame.

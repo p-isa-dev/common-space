@@ -20,7 +20,7 @@ export default function Mobile() {
   const bw = w / s, bh = h / s;                 // the box the app lays out in, in design px
   const side = Math.max(0, (bw - COLUMN) / 2);  // empty space either side of the column on wide screens
   return (
-    <div className="paper" style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
+    <div className="csEdge paper" style={{ position: 'fixed', inset: 0, overflow: 'hidden' }}>
       <div style={{ position: 'absolute', left: 0, top, width: bw, height: bh, transform: s < 1 ? `scale(${s})` : undefined, transformOrigin: '0 0' }}>
         <CommonSpace />
         {/* just left of the DEMO pill */}

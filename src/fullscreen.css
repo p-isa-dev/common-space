@@ -8,3 +8,6 @@
 .csFsCard p{margin:0 0 10px}.csFsCard ol{margin:0 0 14px;padding-left:20px}.csFsCard li{margin:4px 0}
 .csFsTitle{font:800 18px Urbanist,Inter,sans-serif!important}
 .csFsCard button{width:100%;height:44px;border:none;border-radius:999px;background:#c8714f;color:#fff8f0;font:700 15px Inter,sans-serif;cursor:pointer}
+/* Edges around the phone app (the Home indicator strip) match the bottom of the current screen:
+   paper texture on paper screens, the screen's solid colour otherwise (e.g. the orange loading screen). */
+html:not([data-edge="paper"]) .csEdge.paper{background:var(--cs-edge,#d4c9bd)}
