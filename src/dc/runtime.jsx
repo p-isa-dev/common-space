@@ -132,15 +132,19 @@ function splitDecls(css) {
 }
 const styleCache = new Map();
 // Lite rendering (touch devices): blur() filters are among the most expensive things a phone GPU can
-// draw, and Safari reloads the tab when they push it out of memory. In lite mode a lone blur() is
-// dropped; a blurred plain-colour shape becomes a soft radial gradient, which looks almost the same.
+// draw, and Safari reloads the tab when they push it out of memory. In lite mode a blur() on a plain
+// colour becomes a soft radial gradient, a blur on a radial gradient is dropped (it's already soft),
+// and a blur on a conic/linear gradient is kept (it hides hard stops).
 let liteStyles = false;
 export function setLiteStyles(on) { liteStyles = !!on; styleCache.clear(); }
 function lighten(obj) {
   const f = obj.filter && String(obj.filter).trim();
   if (!f || !/^blur\([^)]*\)$/.test(f)) return obj;
+  const bg = String(obj.background || obj.backgroundImage || '').trim();
+  // Conic and linear gradients often have hard stops (sweeps, wedges) that only the blur softens:
+  // without it they show as streaks, so those keep their blur.
+  if (/conic-gradient|linear-gradient/i.test(bg)) return obj;
   delete obj.filter;
-  const bg = obj.background && String(obj.background).trim();
   if (bg && /^(rgba?|hsla?)\([^)]*\)$|^#[0-9a-f]{3,8}$/i.test(bg)) obj.background = `radial-gradient(closest-side, ${bg} 55%, transparent)`;
   return obj;
 }
