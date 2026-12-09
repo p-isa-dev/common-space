@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#c14a29">
+<title>One workday, two ways · Common Space</title>
+<link rel="icon" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&amp;family=Inter:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+.deck{outline:none}.deck::after{content:'';position:fixed;inset:0;pointer-events:none;mix-blend-mode:multiply;background:url(/intro/paper.svg) 0 0/300px 300px}
+.riso{filter:url(#chalk0);-webkit-mask:url(/intro/grain.svg) 0 0/160px 160px;mask:url(/intro/grain.svg) 0 0/160px 160px;animation:chalkBoil .5s step-end infinite,risoBob 3.2s ease-in-out infinite}
+figure:nth-child(2) .riso{animation-delay:0s,-1.6s}
+.logo{animation:chalkBoil .5s step-end infinite,bootLogo .8s cubic-bezier(.3,1.3,.5,1) .1s both}
+@keyframes chalkBoil{0%{filter:url(#chalk0)}33.3%{filter:url(#chalk1)}66.6%{filter:url(#chalk2)}}
+@keyframes risoBob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-5px) rotate(-.6deg)}}
+@keyframes bootLogo{0%{opacity:0;transform:translateY(14px) scale(.9)}100%{opacity:1;transform:none}}
+@keyframes hintPulse{0%,100%{opacity:.45}50%{opacity:1}}
+.rise{animation:rise .7s cubic-bezier(.2,.9,.3,1) both}.pop{animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}.phoneIn{animation:phoneIn .8s cubic-bezier(.2,.9,.3,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes phoneIn{from{opacity:0;transform:translateY(60px) scale(.96)}to{opacity:1;transform:none}}
+.reveal{width:100%;aspect-ratio:376/840;border:0;padding:0;background:transparent;cursor:pointer;opacity:0}.dot:focus-visible{outline:3px solid #f6f0e8;outline-offset:3px}
+@media (prefers-reduced-motion: reduce){.riso,.logo,.rise,.pop,.phoneIn{animation:none}}
+</style>
+<style>
+html,body{background:#c14a29}
+.slide{display:none;flex-direction:column;flex:1}.slide.on{display:flex}
+.painHdr{display:none}.painHdr.on{display:block}
+.ui{display:none}.ui.on{display:contents}.hid.off{display:none}
+.fsBtn{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:20;height:40px;padding:0 16px;border:0;border-radius:999px;background:rgba(246,240,232,.16);color:#f6f0e8;font:700 12px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;transition:opacity .4s ease}
+.fsBtn.hide{opacity:0;pointer-events:none}:fullscreen .fsBtn{display:none}
+</style>
+</head>
+<body>
+<button class="fsBtn" id="fs" type="button">Full screen</button>
+<div class="deck" aria-label="Presentation. Use the left and right arrow keys to move through it." style="position: relative; width: 100%; min-height: 100vh; box-sizing: border-box; padding: clamp(24px, 3.2vw, 88px) clamp(20px, 3.5vw, 110px) clamp(20px, 2.4vw, 56px); background: #c14a29; display: flex; flex-direction: column; gap: clamp(18px, 3vh, 44px); font-family: Inter, sans-serif">
+<svg width="0" height="0" aria-hidden="true" style="position: absolute; width: 0; height: 0; overflow: hidden"><defs>
+<filter id="chalk0" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="2" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="w"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="4" result="g"></feTurbulence><feDisplacementMap in="w" in2="g" scale="2.2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter><filter id="chalk1" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="9" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="w"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="11" result="g"></feTurbulence><feDisplacementMap in="w" in2="g" scale="2.2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter><filter id="chalk2" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="17" result="n"></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="w"></feDisplacementMap><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="1" seed="19" result="g"></feTurbulence><feDisplacementMap in="w" in2="g" scale="2.2" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter>
+</defs></svg>
+<section class="slide" data-slide="0">
+<button id="startBtn" aria-label="Common Space. Start the presentation" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1vmin, 14px); border: 0; padding: 0; background: transparent; cursor: pointer; min-height: 60vh">
+<img class="logo" src="/intro/logo.png" alt="" style="display: block; width: clamp(180px, min(74vw, 52vh), 780px); height: auto; mix-blend-mode: lighten; -webkit-mask: url(/intro/grain.svg) 0 0/160px 160px; mask: url(/intro/grain.svg) 0 0/160px 160px">
+<span style="font: 700 clamp(12px, min(3.6vw, 2.2vh), 34px) Inter, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #f6f0e8; animation: hintPulse 1.6s ease-in-out .9s infinite both">Press → to begin</span>
+</button>
+</section>
+<div class="painHdr">
+<header class="rise" style="display: flex; flex-direction: column; gap: clamp(8px, 1.4vh, 18px)">
+<h1 style="margin: 0; font: 800 clamp(30px, min(3.4vw, 6vh), 92px)/1 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">One workday, two ways</h1>
+<div style="display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap"><p style="margin: 0; font: 800 clamp(11px, min(.9vw, 1.6vh), 22px) Inter, sans-serif; letter-spacing: .14em; color: #f6d9c7">KEY PROBLEM</p><p style="margin: 0; font: 700 clamp(18px, min(1.7vw, 3vh), 44px)/1.2 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">IWs struggle daily when securing places to work.</p></div>
+</header>
+</div>
+<section class="slide" data-slide="1">
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(24px, 3vw, 80px); width: 100%">
+<article style="flex: 1 1 520px; max-width: 980px; min-width: 0; display: flex; flex-direction: column; gap: clamp(14px, 2.2vh, 32px)">
+<div class="rise" style="display: flex; gap: clamp(12px, 1vw, 22px); align-items: flex-start"><span class="pop" style="flex: none; width: clamp(40px, min(3.4vw, 6vh), 88px); height: clamp(40px, min(3.4vw, 6vh), 88px); border-radius: 50%; background: #f6f0e8; color: #c14a29; display: flex; align-items: center; justify-content: center; font: 800 clamp(20px, min(1.8vw, 3.2vh), 46px) 'Bricolage Grotesque', Inter, sans-serif">1</span><h2 style="margin: .1em 0 0; font: 800 clamp(24px, min(2.6vw, 4.6vh), 64px)/1.15 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">People fear arriving to a full space.</h2></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 28px); width: 100%; max-width: 78vh"><figure class="rise" style="margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; animation-delay: 0.35s"><img class="riso" src="/intro/p1-today.png" alt="A crowded café with every seat taken" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain"><figcaption style="font: 800 clamp(10px, min(.75vw, 1.35vh), 19px) Inter, sans-serif; letter-spacing: .12em; color: #f6d9c7">TODAY</figcaption></figure><figure class="rise" style="margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; animation-delay: 0.6s"><img class="riso" src="/intro/p1-with.png" alt="The cat checks live availability on the phone before walking in" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain"><figcaption style="font: 800 clamp(10px, min(.75vw, 1.35vh), 19px) Inter, sans-serif; letter-spacing: .12em; color: #f6f0e8">WITH COMMON SPACE</figcaption></figure></div>
+<div class="rise" style="display: flex; gap: 12px; align-items: flex-start; padding: clamp(12px, 1vw, 24px) clamp(14px, 1.2vw, 28px); border-radius: 16px; background: rgba(246,240,232,.14); animation-delay: .85s"><svg viewBox="0 0 24 24" aria-hidden="true" style="flex: none; width: 1.35em; height: 1.35em; margin-top: .05em; font-size: clamp(15px, min(1.25vw, 2.2vh), 32px)"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="#f6f0e8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><p style="margin: 0; font: 600 clamp(15px, min(1.25vw, 2.2vh), 32px)/1.45 Inter, sans-serif; color: #f6f0e8">A live map shows each table’s status, with an “Open only” filter.</p></div>
+</article>
+<aside style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; width: clamp(220px, 30vh, 420px)">
+<div class="ui">
+<p class="phoneIn" style="margin: 0; font: 800 clamp(10px, min(.75vw, 1.35vh), 19px) Inter, sans-serif; letter-spacing: .14em; color: #f6d9c7; text-align: center">IN THE PROTOTYPE</p>
+<div class="phoneIn" style="width: 100%; box-sizing: border-box; padding: 8px; border-radius: clamp(28px, 4vh, 52px); background: #2b211b; box-shadow: 0 24px 60px rgba(40,15,5,.35)"><img class="uiImg" data-src="/intro/ui-map.webp" src="" alt="Screen recording from the Common Space prototype: Live floor map · “Open only” filter" style="display: block; width: 100%; aspect-ratio: 360 / 779; border-radius: clamp(22px, 3.3vh, 44px); background: #ece4d8"></div>
+<p class="phoneIn" style="margin: 0; font: 600 clamp(12px, min(.9vw, 1.6vh), 22px)/1.35 Inter, sans-serif; color: #f6f0e8; text-align: center">Live floor map · “Open only” filter</p>
+</div>
+<div class="hid">
+<button class="reveal" aria-label="Show it in the prototype" data-reveal></button>
+</div>
+</aside>
+</div>
+</section><section class="slide" data-slide="2">
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(24px, 3vw, 80px); width: 100%">
+<article style="flex: 1 1 520px; max-width: 980px; min-width: 0; display: flex; flex-direction: column; gap: clamp(14px, 2.2vh, 32px)">
+<div class="rise" style="display: flex; gap: clamp(12px, 1vw, 22px); align-items: flex-start"><span class="pop" style="flex: none; width: clamp(40px, min(3.4vw, 6vh), 88px); height: clamp(40px, min(3.4vw, 6vh), 88px); border-radius: 50%; background: #f6f0e8; color: #c14a29; display: flex; align-items: center; justify-content: center; font: 800 clamp(20px, min(1.8vw, 3.2vh), 46px) 'Bricolage Grotesque', Inter, sans-serif">2</span><h2 style="margin: .1em 0 0; font: 800 clamp(24px, min(2.6vw, 4.6vh), 64px)/1.15 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">Libraries need a check-in that fits the front desk.</h2></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 28px); width: 100%; max-width: 78vh"><figure class="rise" style="margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; animation-delay: 0.35s"><img class="riso" src="/intro/p2-today.png" alt="The cat walks into a busy café with no clear way to claim a seat" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain"><figcaption style="font: 800 clamp(10px, min(.75vw, 1.35vh), 19px) Inter, sans-serif; letter-spacing: .12em; color: #f6d9c7">TODAY</figcaption></figure><figure class="rise" style="margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; animation-delay: 0.6s"><img class="riso" src="/intro/p2-with.png" alt="The cat taps the coaster with the phone to check in at the desk" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain"><figcaption style="font: 800 clamp(10px, min(.75vw, 1.35vh), 19px) Inter, sans-serif; letter-spacing: .12em; color: #f6f0e8">WITH COMMON SPACE</figcaption></figure></div>
+<div class="rise" style="display: flex; gap: 12px; align-items: flex-start; padding: clamp(12px, 1vw, 24px) clamp(14px, 1.2vw, 28px); border-radius: 16px; background: rgba(246,240,232,.14); animation-delay: .85s"><svg viewBox="0 0 24 24" aria-hidden="true" style="flex: none; width: 1.35em; height: 1.35em; margin-top: .05em; font-size: clamp(15px, min(1.25vw, 2.2vh), 32px)"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="#f6f0e8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><p style="margin: 0; font: 600 clamp(15px, min(1.25vw, 2.2vh), 32px)/1.45 Inter, sans-serif; color: #f6f0e8">The librarian scans the ticket barcode, then you tap the coaster.</p></div>
+</article>
+<aside style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; width: clamp(220px, 30vh, 420px)">
+<div class="ui">
+<p class="phoneIn" style="margin: 0; font: 800 clamp(10px, min(.75vw, 1.35vh), 19px) Inter, sans-serif; letter-spacing: .14em; color: #f6d9c7; text-align: center">IN THE PROTOTYPE</p>
+<div class="phoneIn" style="width: 100%; box-sizing: border-box; padding: 8px; border-radius: clamp(28px, 4vh, 52px); background: #2b211b; box-shadow: 0 24px 60px rgba(40,15,5,.35)"><img class="uiImg" data-src="/intro/ui-checkin.webp" src="" alt="Screen recording from the Common Space prototype: Barcode scan → link coaster → check in on the mat" style="display: block; width: 100%; aspect-ratio: 360 / 779; border-radius: clamp(22px, 3.3vh, 44px); background: #ece4d8"></div>
+<p class="phoneIn" style="margin: 0; font: 600 clamp(12px, min(.9vw, 1.6vh), 22px)/1.35 Inter, sans-serif; color: #f6f0e8; text-align: center">Barcode scan → link coaster → check in on the mat</p>
+</div>
+<div class="hid">
+<button class="reveal" aria-label="Show it in the prototype" data-reveal></button>
+</div>
+</aside>
+</div>
+</section><section class="slide" data-slide="3">
+<div style="flex: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(24px, 3vw, 80px); width: 100%">
+<article style="flex: 1 1 520px; max-width: 980px; min-width: 0; display: flex; flex-direction: column; gap: clamp(14px, 2.2vh, 32px)">
+<div class="rise" style="display: flex; gap: clamp(12px, 1vw, 22px); align-items: flex-start"><span class="pop" style="flex: none; width: clamp(40px, min(3.4vw, 6vh), 88px); height: clamp(40px, min(3.4vw, 6vh), 88px); border-radius: 50%; background: #f6f0e8; color: #c14a29; display: flex; align-items: center; justify-content: center; font: 800 clamp(20px, min(1.8vw, 3.2vh), 46px) 'Bricolage Grotesque', Inter, sans-serif">3</span><h2 style="margin: .1em 0 0; font: 800 clamp(24px, min(2.6vw, 4.6vh), 64px)/1.15 'Bricolage Grotesque', Inter, sans-serif; color: #f6f0e8">People don’t feel their table is safe if they step away.</h2></div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 1.2vw, 28px); width: 100%; max-width: 78vh"><figure class="rise" style="margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; animation-delay: 0.35s"><img class="riso" src="/intro/p3-today.png" alt="The cat packs up every bag before leaving the table, brows furrowed with worry" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain"><figcaption style="font: 800 clamp(10px, min(.75vw, 1.35vh), 19px) Inter, sans-serif; letter-spacing: .12em; color: #f6d9c7">TODAY</figcaption></figure><figure class="rise" style="margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; animation-delay: 0.6s"><img class="riso" src="/intro/p3-with.png" alt="The cat heads out for food with only a tote, leaving the coaster on the desk and the backpack in a locker" style="display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain"><figcaption style="font: 800 clamp(10px, min(.75vw, 1.35vh), 19px) Inter, sans-serif; letter-spacing: .12em; color: #f6f0e8">WITH COMMON SPACE</figcaption></figure></div>
+<div class="rise" style="display: flex; gap: 12px; align-items: flex-start; padding: clamp(12px, 1vw, 24px) clamp(14px, 1.2vw, 28px); border-radius: 16px; background: rgba(246,240,232,.14); animation-delay: .85s"><svg viewBox="0 0 24 24" aria-hidden="true" style="flex: none; width: 1.35em; height: 1.35em; margin-top: .05em; font-size: clamp(15px, min(1.25vw, 2.2vh), 32px)"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="#f6f0e8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><p style="margin: 0; font: 600 clamp(15px, min(1.25vw, 2.2vh), 32px)/1.45 Inter, sans-serif; color: #f6f0e8">Booking plus the coaster holds the table, so you can leave for meals or calls.</p></div>
+</article>
+<aside style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: 12px; width: clamp(220px, 30vh, 420px)">
+<div class="ui">
+<p class="phoneIn" style="margin: 0; font: 800 clamp(10px, min(.75vw, 1.35vh), 19px) Inter, sans-serif; letter-spacing: .14em; color: #f6d9c7; text-align: center">IN THE PROTOTYPE</p>
+<div class="phoneIn" style="width: 100%; box-sizing: border-box; padding: 8px; border-radius: clamp(28px, 4vh, 52px); background: #2b211b; box-shadow: 0 24px 60px rgba(40,15,5,.35)"><img class="uiImg" data-src="/intro/ui-locker.webp" src="" alt="Screen recording from the Common Space prototype: Store your things in a locker that locks to your phone" style="display: block; width: 100%; aspect-ratio: 360 / 779; border-radius: clamp(22px, 3.3vh, 44px); background: #ece4d8"></div>
+<p class="phoneIn" style="margin: 0; font: 600 clamp(12px, min(.9vw, 1.6vh), 22px)/1.35 Inter, sans-serif; color: #f6f0e8; text-align: center">Store your things in a locker that locks to your phone</p>
+</div>
+<div class="hid">
+<button class="reveal" aria-label="Show it in the prototype" data-reveal></button>
+</div>
+</aside>
+</div>
+</section>
+<nav aria-label="Slides" style="display: flex; align-items: center; justify-content: center; gap: 10px; position: relative; z-index: 1">
+<span id="dots" style="display: flex; gap: 10px"></span>
+<span style="margin-left: 10px; font: 600 clamp(11px, min(.8vw, 1.4vh), 18px) Inter, sans-serif; color: #f6d9c7">Use ← → to move · F for full screen</span>
+</nav>
+</div>
+
+<script>
+(function(){
+  var slides=[].slice.call(document.querySelectorAll('.slide')), hdr=document.querySelector('.painHdr'), dots=document.getElementById('dots');
+  var L=['Title','Pain point 1: full space','Pain point 2: check-in','Pain point 3: stepping away'], cur=0, shown=false, run=0;
+  L.forEach(function(l,i){var b=document.createElement('button');b.className='dot';b.setAttribute('aria-label',l);b.onclick=function(){go(i,false)};dots.appendChild(b)});
+  function render(){
+    run++;
+    slides.forEach(function(s,i){s.classList.toggle('on',i===cur)});
+    hdr.classList.toggle('on',cur>0);
+    var sl=slides[cur], ui=sl.querySelector('.ui'), hid=sl.querySelector('.hid');
+    slides.forEach(function(s){var u=s.querySelector('.ui');if(u&&u!==ui){u.classList.remove('on');var im=u.querySelector('.uiImg');if(im)im.removeAttribute('src')}});
+    if(ui){ui.classList.toggle('on',shown);hid.classList.toggle('off',shown);var im=ui.querySelector('.uiImg');if(shown)im.src=im.getAttribute('data-src')+'?run='+run;else im.removeAttribute('src')}
+    [].forEach.call(dots.children,function(d,i){var on=i===cur;d.setAttribute('aria-current',on?'step':'false');d.style.cssText='width:'+(on?34:12)+'px;height:12px;padding:0;border:0;border-radius:999px;cursor:pointer;transition:width .3s ease,background .3s ease;background:'+(on?'#f6f0e8':'rgba(246,240,232,.35)')});
+    history.replaceState(null,'','#'+cur+(shown?'r':''));
+  }
+  function go(i,s){cur=i;shown=s;render()}
+  function next(){if(cur>=1&&!shown)go(cur,true);else if(cur<slides.length-1)go(cur+1,false)}
+  function prev(){if(cur>=1&&shown)go(cur,false);else if(cur>0)go(cur-1,cur-1>=1)}
+  document.getElementById('startBtn').onclick=next;
+  [].forEach.call(document.querySelectorAll('[data-reveal]'),function(b){b.onclick=function(){go(cur,true)}});
+  var fs=document.getElementById('fs'),t;
+  function fsToggle(){var d=document,el=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)(d.exitFullscreen||d.webkitExitFullscreen).call(d);else{var r=el.requestFullscreen||el.webkitRequestFullscreen;if(r)try{var p=r.call(el);if(p&&p.catch)p.catch(function(){})}catch(e){}}}
+  if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen))fs.style.display='none';
+  fs.onclick=function(e){e.stopPropagation();fsToggle()};
+  document.addEventListener('keydown',function(e){
+    var k=e.key;
+    if(k==='ArrowRight'||k==='PageDown'||k==='ArrowDown'||k===' '){e.preventDefault();next()}
+    else if(k==='ArrowLeft'||k==='PageUp'||k==='ArrowUp'){e.preventDefault();prev()}
+    else if(k==='f'||k==='F')fsToggle();
+    else if(k==='Home')go(0,false);
+  });
+  function wake(){fs.classList.remove('hide');clearTimeout(t);t=setTimeout(function(){fs.classList.add('hide')},3000)}
+  ['mousemove','touchstart','keydown'].forEach(function(n){document.addEventListener(n,wake,{passive:true})});wake();
+  if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});
+  var h=(location.hash||'').match(/^#(\d)(r?)$/); if(h&&+h[1]<slides.length){cur=+h[1];shown=!!h[2]&&cur>0}
+  render();
+})();
+</script>
+</body>
+</html>
