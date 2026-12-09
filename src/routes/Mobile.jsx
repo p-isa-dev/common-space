@@ -48,7 +48,9 @@ export default function Mobile() {
   return (
     <div className="csEdge paper" style={{ position: 'fixed', left: 0, top: 0, width: '100%', height: `calc(max(100lvh, ${vh}px) + 80px)`, overflow: 'hidden' }}>
       {top > 0 && <div className="csTop paper" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: top + 1 }} />}
-      <div style={{ position: 'absolute', left: 0, top, width: bw, height: bh, transform: s < 1 ? `scale(${s})` : undefined, transformOrigin: '0 0' }}>
+      <div style={{ position: 'absolute', left: 0, top, width: bw, height: bh, transform: s < 1 ? `scale(${s})` : undefined, transformOrigin: '0 0',
+        // café menu stack: ~625px tall, with ~133px of header above and the cart bar below
+        '--ms': Math.max(0.6, Math.min(1, (bh - 245) / 625)).toFixed(3) }}>
         <CommonSpace />
         {/* just left of the DEMO pill */}
         <FullscreenButton style={{ position: 'absolute', top: 7, right: side + 70 }} label="Full screen" />
