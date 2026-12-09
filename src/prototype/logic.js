@@ -33,7 +33,7 @@ class Component extends DCLogic {
     const st = this.state; if (st.bstep === 2 || st.bstep === 3) return;
     const stat = Object.assign({}, st.stat);
     if (st.bstep === 1 && st.bprev) stat[st.bseat] = st.bprev;
-    this.setState({ stat, bstep: 0, bseat: null, bprev: null, focus: null, rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10 });
+    this.setState({ stat, bstep: 0, bseat: null, bprev: null, focus: null, noSel: true, rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10 });
   }
   pickSeat(id) {
     if (this._moved) return;
@@ -63,7 +63,7 @@ class Component extends DCLogic {
     let target = this.nearRot(mode === 'seat' ? s.view.r : s.kind === 'Pods' ? s.view.r + 155 : s.view.r + 28);
     const lim = 90;
     target = cur + Math.max(-lim, Math.min(lim, target - cur));
-    this.setState({ sel: id, focus: { id, mode }, frot: target, px: 0, py: mode === 'seat' ? 230 : -60 });
+    this.setState({ sel: id, noSel: false, focus: { id, mode }, frot: target, px: 0, py: mode === 'seat' ? 230 : -60 });
   }
   closeFx() { clearTimeout(this._fxT); this.setState({ fxOpen: false, fsel: 1 }); this._fxT = setTimeout(() => this.setState({ fx: false }), 850); }
   floorsView(st, SE) {
@@ -567,7 +567,7 @@ class Component extends DCLogic {
     if (st.bstep === 3) { const fz = byId[st.sel]; cam = { rot: st.trot, tilt: 58, zoom: VZ(fz), cx: fz.x + fz.w / 2, cy: fz.y + fz.d / 2, persp: 2000 }; }
     if (st.fx && st.fxOpen && st.scr === 1) cam = { rot: st.xrot, tilt: st.xtilt, zoom: 0.4, cx: null, cy: null, persp: 4000, fx: true };
     this._shownRot = cam.rot;
-    const ph = st.scr !== 1 ? { stage: '', floor: '', objs: [], labels: [], bubbles: [] } : this.scene({ look: st.look, lookOut: !!st.lookOut, sayN: st.sayN || 0, tv: false, rot: cam.rot, tilt: cam.tilt, zoom: cam.zoom, cx: cam.cx, cy: cam.cy, drag: st.dragging || (cam.fx && st.fdrag), ease: st.fx ? 'transform .8s cubic-bezier(.25,.9,.3,1)' : null, lift: cam.fx ? 300 : 0, px: cam.fx ? 45 : st.bstep === 3 ? 0 : st.px, py: cam.fx ? -55 : st.bstep === 3 ? -181 : st.py, filter: st.openOnly ? 'Open' : 'All', amen: (st.amen || []).slice(), sel: st.sel, stat: st.stat, sat: st.sat, ghost: st.bstep === 1, party: st.party || 4, fadeOthers: st.bstep === 3 ? st.sel : null, occ: st.focus || st.bstep ? st.sel : null });
+    const ph = st.scr !== 1 ? { stage: '', floor: '', objs: [], labels: [], bubbles: [] } : this.scene({ look: st.look, lookOut: !!st.lookOut, sayN: st.sayN || 0, tv: false, rot: cam.rot, tilt: cam.tilt, zoom: cam.zoom, cx: cam.cx, cy: cam.cy, drag: st.dragging || (cam.fx && st.fdrag), ease: st.fx ? 'transform .8s cubic-bezier(.25,.9,.3,1)' : null, lift: cam.fx ? 300 : 0, px: cam.fx ? 45 : st.bstep === 3 ? 0 : st.px, py: cam.fx ? -55 : st.bstep === 3 ? -181 : st.py, filter: st.openOnly ? 'Open' : 'All', amen: (st.amen || []).slice(), sel: st.noSel ? null : st.sel, stat: st.stat, sat: st.sat, ghost: st.bstep === 1, party: st.party || 4, fadeOthers: st.bstep === 3 ? st.sel : null, occ: st.focus || st.bstep ? st.sel : null });
     const S = byId[st.sel], SX = st.stat[st.sel];
     const FX = st.scr === 1 && st.fx ? this.floorsView(st, SE) : null;
     const fx = FX ? FX.fx : { stage: '', floors: [], posts: [] };
@@ -750,7 +750,7 @@ class Component extends DCLogic {
       ph, focused: !!fs, selName: S.name, selTitle: S.kind === 'Call rooms' ? S.name : S.name + ' · ' + KIND1[S.kind], selAmen: S.amen, selStatus,
       
       vpStyle: 'position: absolute; inset: 0; overflow: hidden; background: url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'300\'%3E%3Cfilter id=\'p\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'.45\' numOctaves=\'4\' seed=\'5\' stitchTiles=\'stitch\' result=\'t\'/%3E%3CfeDiffuseLighting in=\'t\' surfaceScale=\'1.6\' lighting-color=\'%23fff\' result=\'l\'%3E%3CfeDistantLight azimuth=\'225\' elevation=\'58\'/%3E%3C/feDiffuseLighting%3E%3CfeComponentTransfer%3E%3CfeFuncR type=\'linear\' slope=\'.22\' intercept=\'.8\'/%3E%3CfeFuncG type=\'linear\' slope=\'.22\' intercept=\'.8\'/%3E%3CfeFuncB type=\'linear\' slope=\'.22\' intercept=\'.8\'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23p)\'/%3E%3C/svg%3E") 0 0/300px 300px,#dcd2c6; background-blend-mode: multiply; perspective: ' + cam.persp + 'px; perspective-origin: 50% ' + (st.bstep === 3 ? '208px' : '45%') + '; transition: perspective .9s ease',
-      bgClick: () => { if (this._picked || this._moved || this.state.dragging) { this._picked = false; return; } if (this.state.focus || this.state.bstep === 1) this.deselect(); },
+      bgClick: () => { if (this._picked || this._moved || this.state.dragging) { this._picked = false; return; } if (this.state.focus || this.state.bstep === 1 || !this.state.noSel) this.deselect(); },
       exitFocus: () => this.setState({ focus: null, rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10 }),
       mDown: e => {
         this._pts = this._pts || {}; this._pts[e.pointerId] = { x: e.clientX, y: e.clientY };
@@ -1116,7 +1116,7 @@ class Component extends DCLogic {
   restart() {
     clearTimeout(this._boot); this.setState({ boot: true });
     clearTimeout(this._ck); clearTimeout(this._ck2); clearTimeout(this._ck3); clearTimeout(this._sent); (this._ordT || []).forEach(clearTimeout); clearInterval(this._grace); Object.values(this._ordT || {}).forEach(a => (a || []).forEach(clearTimeout)); this.setState({ ord: null, ords: [], sent: null, warn: null, ext: 0, endAsk: false, bcScan: 0 }); clearInterval(this._tk); clearTimeout(this._p); clearTimeout(this._to); clearTimeout(this._bk);
-    this.setState({ ts: 8, te: 16, co: false, coStep: 0, sat: false, bstep: 0, day: 0, scr: 0, focus: null, rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10, sel: 'T3', torn: false, tear: 0, ck: 0, cart: 0, toast: '', qty: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0], [0], [0, 0]],
+    this.setState({ ts: 8, te: 16, co: false, coStep: 0, sat: false, bstep: 0, day: 0, scr: 0, focus: null, noSel: false, rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10, sel: 'T3', torn: false, tear: 0, ck: 0, cart: 0, toast: '', qty: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0], [0], [0, 0]],
       stat: { T1: { s: 'booked', t: '11:00' }, T2: { s: 'open' }, T3: { s: 'open' }, T4: { s: 'inuse', t: '12:30' }, T5: { s: 'open' }, T6: { s: 'inuse', t: '13:15' }, T7: { s: 'open' }, T8: { s: 'booked', t: '11:30' }, PA: { s: 'open' }, PB: { s: 'inuse', t: '11:45' }, R3: { s: 'booked', t: '14:30' }, SB: { s: 'open' } } });
   }
   sfx(kind) {
