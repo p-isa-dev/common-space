@@ -568,7 +568,8 @@ class Component extends DCLogic {
         box(mx - 13, up ? my - 8 : my + 8, 22, 26, 1.5, 16, { top: '#e8e0d5', edge: INK, y: '#a9583f', x: '#e8e0d5' }, 0, { pick });
         box(mx + 18, my - 4, 22, 7, 7, 8, M.cream, 4, { pick });
       }
-      if ((x.s === 'booked' || x.s === 'mine-b') && s.kind === 'Desks') box(s.x + s.w - 19, s.y + 5, 22, 14, 14, 3, { top: '#2b2725', edge: INK, y: '#3a3532', x: '#3a3532' }, 7, { pick });
+      // the coaster sits on occupied tables (someone checked in), not on ones that are only booked
+      if ((x.s === 'inuse' || (x.s === 'mine-in' && !v.ghost)) && s.kind === 'Desks') box(s.x + s.w - 19, s.y + 5, 22, 14, 14, 3, { top: '#2b2725', edge: INK, y: '#3a3532', x: '#3a3532' }, 7, { pick });
       if (!dim) label(top, s.w, s.d, 4, s.name, pillSeat(p, isSel || key === 'mine'), v.tv ? this.tvLine(x) : null, 'display:flex;align-items:center;gap:' + px(3) + ';margin-top:' + px(1.5) + ';font:600 ' + px(9.5) + '/1 Poppins,sans-serif;color:' + (fl ? '#a9583f' : '#a9583f'));
     });
     curSeat = null;
@@ -699,6 +700,22 @@ class Component extends DCLogic {
     const addOn = !!mineId && isCallRoom;
     const blocked = !!mineId && !isCallRoom && st.sel !== mineId && !/^mine/.test(SX.s);
     const callBlocked = addOn && !!callId && callId !== st.sel;
+    const earlyInfo = (() => {
+      // Your booking on the selected table: marked as yours (booked while it was free), or booked for later on a
+      // table that's occupied now (the table keeps showing who's there, your time is the picked start).
+      const NOW = 600, sx = st.stat[st.sel], S0 = byId[st.sel];
+      if (!sx || !S0 || st.scr < 2) return null;
+      let startM, startL, pv;
+      if (sx.s === 'mine-b') { startM = 480 + slotOf(sx.t) * 15; startL = sx.t; pv = sx.prev; }
+      else if (sx.s === 'inuse' || sx.s === 'booked') { startM = startMin; startL = startLabel; pv = { s: sx.s, t: sx.t }; }
+      else return null;
+      if (startM <= NOW + 5) return null;
+      const name = S0.name;
+      const earlier = (BOOKED[st.sel] || []).filter(b => b[1] > (NOW - 480) / 15 && b[0] < (startM - 480) / 15);
+      if (!pv && !earlier.length) return null;
+      const who = pv && pv.s === 'inuse' ? name + ' is in use until ' + pv.t : name + ' has another booking until ' + startL;
+      return { title: 'Too early to check in', sub: who + '. Your booking starts at ' + startL + ', so please wait until then. ' + name + ' is held for you.' };
+    })();
     const MAXS = addOn ? 2 : (() => { const mt = /(\d+)\s*h max/.exec(S.rule || ''); return mt ? +mt[1] * 4 : 16; })();
     const rate = (() => { const mt = /\$(\d+(?:\.\d+)?)/.exec(S.rule || ''); return mt ? +mt[1] : 0; })();
     const durMin = endMin - startMin, durText = (durMin >= 60 ? Math.floor(durMin / 60) + ' h' : '') + (durMin % 60 ? ' ' + (durMin % 60) + ' min' : '');
@@ -725,7 +742,27 @@ class Component extends DCLogic {
       h2Cls: 'tlhd' + (st.limOn && st.limWhich === 'e' ? ((st.limHit || 0) % 2 ? ' hbA' : ' hbB') : ''),
       atMax: te - ts >= MAXS, maxShort: (MAXS / 4) + 'h max',
       rangeLabel: startLabel + '–' + endTime,
-      tl, durText, startLabel, limCls: st.limOn ? ((st.limHit || 0) % 2 ? 'limA' : 'limB') : '', maxLabel: (MAXS / 4) + ' h max', maxNote: (MAXS / 4) + ' h max per booking', ruleLine: blocked ? 'You have ' + mineS.name + ' · one table at a time' : callBlocked ? 'You have ' + byId[callId].name + ' booked for a call' : addOn ? 'Up to 30 min · alongside your ' + mineS.name : (S.rule || ''),
+      tl, durText, startLabel, limCls: st.limOn ? ((st.limHit || 0) % 2 ? 'limA' : 'limB') : '', maxLabel: (MAXS / 4) + ' h max', maxNote: (MAXS / 4) + ' h max per booking', ...(() => { // receipt: check-in 2 min after the booking starts; focus time = time actually spent at the table
+        const inM = startMin + 2, spent = (st.tick || 0) >= 1 ? Math.round(st.tick) : Math.max(1, endMin - startMin - 2), outM = inM + spent;
+        const h = Math.floor(spent / 60), m = spent % 60;
+        return { rcIn: fmtT(inM), rcOut: fmtT(outM), focusVal: (h ? h + 'h ' : '') + m + 'm', focusAria: 'Focus time: ' + (h ? h + (h === 1 ? ' hour ' : ' hours ') : '') + m + (m === 1 ? ' minute' : ' minutes') };
+      })(),
+      // Cancel a reservation from the ticket and go back to the floor map
+      cancelLinkOn: st.scr === 2 && !st.bstep,
+      cancelOn: !!st.cancelAsk && st.scr === 2,
+      cancelTitle: 'Cancel your ' + S.name + ' booking?',
+      cancelSub: S.name + ' · ' + startLabel + '–' + endTime + ' will be released for someone else. You can pick another table on the floor map.',
+      cancelOpen: () => this.setState({ cancelAsk: true }),
+      cancelKeep: () => this.setState({ cancelAsk: false }),
+      cancelConfirm: () => {
+        const s3 = Object.assign({}, this.state.stat), x = s3[st.sel];
+        if (x && /^mine-(b|in)$/.test(x.s)) s3[st.sel] = x.prev ? { s: x.prev.s, t: x.prev.t } : { s: 'open' };
+        this.setState({ stat: s3, cancelAsk: false, ck: 0, brk: false, ext: 0, tick: 0, warn: null, focus: null, noSel: true, torn: false, tear: 0,
+          rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10, toast: S.name + ' booking cancelled' });
+        clearTimeout(this._to); this._to = setTimeout(() => this.setState({ toast: '' }), 2400);
+        this.go(1);
+      },
+      ruleLine: blocked ? 'You have ' + mineS.name + ' · one table at a time' : callBlocked ? 'You have ' + byId[callId].name + ' booked for a call' : addOn ? 'Up to 30 min · alongside your ' + mineS.name : (S.rule || ''),
       oneAsk: !!st.oneAsk && blocked,
       oneTitle: mineS ? 'You already have ' + mineS.name : '',
       oneSub: mineS ? 'One table at a time. Release ' + mineS.name + ' to book ' + S.name + ', or add a call room for up to 30 min.' : '',
@@ -916,7 +953,7 @@ class Component extends DCLogic {
         this._bk = setTimeout(() => {
           this.setState({ bstep: 3, trot: this.nearRot(-30), focus: null, vrot: 0 });
           this._bk = setTimeout(() => {
-            const s2 = Object.assign({}, this.state.stat); if (wasOpen) s2[id] = { s: 'mine-b', t: startLabel, end: endTime };
+            const s2 = Object.assign({}, this.state.stat); if (wasOpen) s2[id] = { s: 'mine-b', t: startLabel, end: endTime, prev: st.bprev && st.bprev.s !== 'open' ? { s: st.bprev.s, t: st.bprev.t } : null };
             this.setState({ stat: s2, sat: false, bstep: 0, scr: 2, rot: this.state.trot, zoom: 0.54, px: 12, py: -10 }); this.reprint();
           }, 1150);
         }, wasOpen ? 1100 : 200);
@@ -1095,7 +1132,18 @@ class Component extends DCLogic {
       phN, navDist: navInfo.dist, navStep: navInfo.step, navSub: navInfo.sub, navArrow: navInfo.arrow,
       navCta: navInfo.done ? 'I\u2019m at ' + S.name + ' · check in' : 'Walking… ' + navInfo.dist,
       navCtaCls: navInfo.done ? 'cta' : 'cta off',
-      navDone: () => { if (navInfo.done) this.go(3); },
+      // Too early: the prototype's "now" is 10:00 (the first bookable slot). If your booking starts later and
+      // the table is taken before then (someone still in it, or an earlier booking), ask the user to wait.
+      navDone: () => {
+        if (!navInfo.done) return;
+        if (earlyInfo) { this.setState({ earlyAsk: true }); return; }
+        this.go(3);
+      },
+      earlyOn: !!st.earlyAsk && !!earlyInfo,
+      earlyTitle: earlyInfo ? earlyInfo.title : '',
+      earlySub: earlyInfo ? earlyInfo.sub : '',
+      earlyOk: () => this.setState({ earlyAsk: false }),
+      earlyTicket: () => { this.setState({ earlyAsk: false }); this.go(2); },
       s0: st.scr === 0, s1: st.scr === 1, s2: st.scr === 2, s3: st.scr === 3, s4: st.scr === 4, s5: st.scr === 5,
       steps: [[0, 'Home', 'Find a desk'], [1, 'Pick a table', '3D map, time, book'], [2, 'You\u2019re booked', 'Ticket + directions'], [6, 'Grab a coaster', 'Self-serve stand, link it'], [7, 'Find your table', 'Walk the route'], [3, 'Check in', 'Coaster on the mat'], [4, 'Café order', 'Pick up at the counter'], [5, 'End session', 'Receipt']].map((t, k) => ({ n: k + 1, name: t[1], hint: t[2], cls: st.scr === t[0] ? 'stp on' : 'stp', go: () => { clearTimeout(this._boot); this.setState({ demo: false, boot: false }); this.go(t[0]); } })),
       goPick: () => this.go(1), goCheck: () => this.go(3), goCheck0: () => this.setState({ scr: 3 }), goOrder: () => this.go(4), goWrap: () => this.go(5),
