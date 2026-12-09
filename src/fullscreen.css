@@ -1,0 +1,10 @@
+.csFsBtn{position:fixed;z-index:1000;width:30px;height:24px;border:none;border-radius:999px;background:rgba(74,52,38,.14);color:#4a3426;display:grid;place-items:center;cursor:pointer;opacity:.6;transition:opacity .25s ease;-webkit-tap-highlight-color:transparent}
+.csFsBtn:hover{opacity:1}
+.csFsTv{width:44px;height:44px;background:rgba(74,52,38,.18)}
+.csFsTv svg{width:20px;height:20px}
+.csFsIdle .csFsTv{opacity:0;pointer-events:none}
+.csFsHelp{position:fixed;inset:0;z-index:1001;background:rgba(30,20,14,.45);display:grid;place-items:end center;padding:16px;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+.csFsCard{width:100%;max-width:380px;background:#f3eee6;color:#4a3426;border-radius:22px;padding:20px 20px 16px;font:500 14px/1.45 Inter,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.csFsCard p{margin:0 0 10px}.csFsCard ol{margin:0 0 14px;padding-left:20px}.csFsCard li{margin:4px 0}
+.csFsTitle{font:800 18px Urbanist,Inter,sans-serif!important}
+.csFsCard button{width:100%;height:44px;border:none;border-radius:999px;background:#c8714f;color:#fff8f0;font:700 15px Inter,sans-serif;cursor:pointer}
