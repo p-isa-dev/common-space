@@ -8,7 +8,7 @@ const MAX_AGE = 15 * 60 * 1000;
 // Momentary states that shouldn't come back after a reload.
 const TRANSIENT = { boot: false, demo: false, bstep: 0, sat: false, dragging: false, rDrag: false, fdrag: false, vdrag: false,
   mapDrag: false, cdrag: false, tearDrag: false, hdrag: false, cpBusy: false, mdrop: false, sheet: '', endAsk: false, toast: '',
-  lvStep: 0, bcHold: false, mfDrag: null };
+  lvStep: 0, bcHold: false, mfDrag: null, mfLift: null };
 
 let timer = 0, pending = null;
 export function saveSnapshot(state) {

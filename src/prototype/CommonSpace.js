@@ -54,6 +54,12 @@ class CommonSpace extends Base {
     if (super.componentDidUpdate) super.componentDidUpdate(prevProps, prevState, snap);
     if (this._reporter) { this._reporter.update(myBooking(this.state)); saveSnapshot(this.state); }
     this.trackMotion(prevState);
+    // Café menu: lift the two pages that swap places for the length of the flip animation.
+    if ((prevState.mflip || 0) !== (this.state.mflip || 0) && this.state.scr === 4) {
+      clearTimeout(this._mfL);
+      this.setState({ mfLift: [prevState.mflip || 0, this.state.mflip || 0] });
+      this._mfL = setTimeout(() => this.setState({ mfLift: null }), 520);
+    }
     if (prevState.scr !== this.state.scr || prevState.boot !== this.state.boot || prevState.demo !== this.state.demo || prevState.sheet !== this.state.sheet || prevState.ck !== this.state.ck) {
       syncChromeColour();
       setTimeout(syncChromeColour, 700); // again once screen transitions have finished
@@ -71,7 +77,7 @@ class CommonSpace extends Base {
     if (!dragging) this._still = setTimeout(() => document.documentElement.classList.remove('cs-moving'), 950);
   }
   componentWillUnmount() {
-    this._dead = true; clearTimeout(this._poll); clearTimeout(this._still);
+    this._dead = true; clearTimeout(this._poll); clearTimeout(this._still); clearTimeout(this._mfL);
     document.documentElement.classList.remove('cs-moving');
     if (this._reporter) this._reporter.stop();
     if (super.componentWillUnmount) super.componentWillUnmount();

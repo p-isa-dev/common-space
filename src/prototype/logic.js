@@ -4,6 +4,11 @@ import { DCLogic } from '../dc/runtime.jsx';
 import { LITE } from './quality.js';
 // The coaster's side is 40 flat strips in 3D. Hiding each strip's back stops the far side of the ring
 // flickering through the near side on iOS.
+// Café menu pages: one shadow for every page. A page that is being dragged or flipped keeps the same
+// shadow colour, blur and opacity; only its offset grows, so it reads as lifted off the stack.
+const MSHADOW = lifted => lifted
+  ? 'drop-shadow(13px 17px 0 rgba(40,25,10,.24)) drop-shadow(0 24px 14px rgba(40,25,10,.3))'
+  : 'drop-shadow(7px 9px 0 rgba(40,25,10,.24)) drop-shadow(0 14px 14px rgba(40,25,10,.3))';
 const BACKHIDE = '-webkit-backface-visibility:hidden;backface-visibility:hidden;';
 const AMRX = { outlet: /Outlet/, monitor: /Monitor/, quiet: /Soundproof|Pod/, window: /Window|\sT[1-4]$/, screen: /Screen/ };
 AMRX.window = /Window| T[1-4]$/;
@@ -1012,14 +1017,14 @@ class Component extends DCLogic {
             return P.map((p, k) => {
               let ang = 0;
               if (dg && dg.k === k) ang = dg.ang;
-              const moving = dg && dg.k === k, away = false, rel = (k - nf + 3) % 3;
+              const moving = dg && dg.k === k, lifted = !!(st.mfLift && st.mfLift.includes(k)), away = false, rel = (k - nf + 3) % 3;
               const z = moving ? 40 : 10 - rel, sz = SZ[k], sp = SPLIT[p.label] || 2;
               return {
                 label: p.label, isFront: k === nf, title: p.title, section: p.section,
                 lh: p.label.slice(0, sp), lv: p.label.slice(sp),
-                style: (k === nf ? 'filter: drop-shadow(7px 9px 0 rgba(40,25,10,.24)) drop-shadow(0 14px 14px rgba(40,25,10,.3)); ' : 'filter: drop-shadow(5px 7px 0 rgba(40,25,10,.2)) drop-shadow(0 8px 10px rgba(40,25,10,.25)); ') + 'width: ' + sz[0] + 'px; height: ' + sz[1] + 'px; z-index: ' + z + '; transform: rotate(' + (sz[2] + ang) + 'deg); opacity: ' + (away && !moving ? 0 : 1) + '; transition: ' + (moving ? 'none' : 'transform .6s cubic-bezier(.3,1.15,.4,1), opacity .25s ease .35s') + ';' + (away && !moving ? ' pointer-events: none;' : ''),
+                style: 'filter: ' + MSHADOW(moving || lifted) + '; ' + 'width: ' + sz[0] + 'px; height: ' + sz[1] + 'px; z-index: ' + z + '; transform: rotate(' + (sz[2] + ang) + 'deg); opacity: ' + (away && !moving ? 0 : 1) + '; transition: ' + (moving ? 'filter .2s ease' : 'transform .6s cubic-bezier(.3,1.15,.4,1), opacity .25s ease .35s, filter .45s cubic-bezier(.3,.8,.3,1)') + ';' + (away && !moving ? ' pointer-events: none;' : ''),
                 faceF: 'background: ' + p.bg + '; color: ' + p.ink + '; clip-path: ' + this.deckle(sz[0], sz[1], k * 17 + 3),
-                pshadow: k === nf ? 'filter: drop-shadow(7px 9px 0 rgba(40,25,10,.24)) drop-shadow(0 14px 14px rgba(40,25,10,.3))' : 'filter: drop-shadow(5px 7px 0 rgba(40,25,10,.2)) drop-shadow(0 8px 10px rgba(40,25,10,.25))',
+                pshadow: 'filter: ' + MSHADOW(moving || lifted) + '; transition: filter .45s cubic-bezier(.3,.8,.3,1)',
                 cornerH: 'right: 50px; bottom: 10px; color: ' + p.ink,
                 cornerV: 'right: 10px; bottom: 10px; color: ' + p.ink,
                 go: e => { if (this._mfMoved) return; if (e && e.stopPropagation) e.stopPropagation(); const n = this.state.mflip || 0; if (k !== n) this.setState({ mflip: k, mfDrag: null }); },
