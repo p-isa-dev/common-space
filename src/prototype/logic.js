@@ -17,7 +17,7 @@ class Component extends DCLogic {
   constructor(props) {
     super(props);
     this.state = { boot: true, dur: 2, printed: true, tear: 0, torn: false, tearDrag: false, cdx: 0, cdy: 0, cdrag: false, ck: 0, scr: 0, item: 0, size: 1, qty: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0], [0], [0, 0]], ex: { ice: true, milk: true, mint: true, oat: false, lemon: true, leaf: false }, wob: 0, cart: 0, toast: '',
-      rot: -38, zoom: 0.54, px: 12, py: -10, sel: 'T3', focus: null, frot: 0, dragging: false, look: null,
+      rot: -38, zoom: 0.54, px: 12, py: -10, sel: 'T3', noSel: true, focus: null, frot: 0, dragging: false, look: null,
       stat: {
         T1: { s: 'booked', t: '11:00' }, T2: { s: 'open' }, T3: { s: 'open' }, T4: { s: 'inuse', t: '12:30' },
         T5: { s: 'open' }, T6: { s: 'inuse', t: '13:15' }, T7: { s: 'open' }, T8: { s: 'booked', t: '11:30' },
@@ -1116,7 +1116,7 @@ class Component extends DCLogic {
   restart() {
     clearTimeout(this._boot); this.setState({ boot: true });
     clearTimeout(this._ck); clearTimeout(this._ck2); clearTimeout(this._ck3); clearTimeout(this._sent); (this._ordT || []).forEach(clearTimeout); clearInterval(this._grace); Object.values(this._ordT || {}).forEach(a => (a || []).forEach(clearTimeout)); this.setState({ ord: null, ords: [], sent: null, warn: null, ext: 0, endAsk: false, bcScan: 0 }); clearInterval(this._tk); clearTimeout(this._p); clearTimeout(this._to); clearTimeout(this._bk);
-    this.setState({ ts: 8, te: 16, co: false, coStep: 0, sat: false, bstep: 0, day: 0, scr: 0, focus: null, noSel: false, rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10, sel: 'T3', torn: false, tear: 0, ck: 0, cart: 0, toast: '', qty: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0], [0], [0, 0]],
+    this.setState({ ts: 8, te: 16, co: false, coStep: 0, sat: false, bstep: 0, day: 0, scr: 0, focus: null, noSel: true, rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10, sel: 'T3', torn: false, tear: 0, ck: 0, cart: 0, toast: '', qty: [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0], [0], [0, 0]],
       stat: { T1: { s: 'booked', t: '11:00' }, T2: { s: 'open' }, T3: { s: 'open' }, T4: { s: 'inuse', t: '12:30' }, T5: { s: 'open' }, T6: { s: 'inuse', t: '13:15' }, T7: { s: 'open' }, T8: { s: 'booked', t: '11:30' }, PA: { s: 'open' }, PB: { s: 'inuse', t: '11:45' }, R3: { s: 'booked', t: '14:30' }, SB: { s: 'open' } } });
   }
   sfx(kind) {
