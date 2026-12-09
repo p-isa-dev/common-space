@@ -6,9 +6,7 @@ import { LITE } from './quality.js';
 // flickering through the near side on iOS.
 // Café menu pages: one shadow for every page. A page that is being dragged or flipped keeps the same
 // shadow colour, blur and opacity; only its offset grows, so it reads as lifted off the stack.
-const MSHADOW = lifted => lifted
-  ? 'drop-shadow(13px 17px 0 rgba(40,25,10,.24)) drop-shadow(0 24px 14px rgba(40,25,10,.3))'
-  : 'drop-shadow(7px 9px 0 rgba(40,25,10,.24)) drop-shadow(0 14px 14px rgba(40,25,10,.3))';
+const MSHADOW = () => 'drop-shadow(7px 9px 0 rgba(40,25,10,.24)) drop-shadow(0 14px 14px rgba(40,25,10,.3))';
 const BACKHIDE = '-webkit-backface-visibility:hidden;backface-visibility:hidden;';
 const AMRX = { outlet: /Outlet/, monitor: /Monitor/, quiet: /Soundproof|Pod/, window: /Window|\sT[1-4]$/, screen: /Screen/ };
 AMRX.window = /Window| T[1-4]$/;
@@ -762,6 +760,19 @@ class Component extends DCLogic {
         clearTimeout(this._to); this._to = setTimeout(() => this.setState({ toast: '' }), 2400);
         this.go(1);
       },
+      ...(() => {
+        const m = mineId && st.stat[mineId], inS = !!m && m.s === 'mine-in' && on, bk = !!m && m.s === 'mine-b';
+        const mins = Math.max(1, Math.round(st.tick || 0)), dur = (mins >= 60 ? Math.floor(mins / 60) + 'h ' : '') + (mins % 60) + 'm';
+        const nm = mineS ? mineS.name : '';
+        return {
+          activeOn: st.scr === 0 && !st.boot && (inS || bk),
+          activeLive: inS,
+          activeKick: inS ? 'SESSION IN PROGRESS' : 'UPCOMING BOOKING',
+          activeTitle: inS ? nm + ' · ' + dur + ' so far' : nm + ' · ' + startLabel + '–' + endTime,
+          activeCta: inS ? 'Return' : 'View ticket',
+          activeGo: () => { this.setState({ sel: mineId, noSel: false, focus: null }); this.go(inS ? 3 : 2); },
+        };
+      })(),
       ruleLine: blocked ? 'You have ' + mineS.name + ' · one table at a time' : callBlocked ? 'You have ' + byId[callId].name + ' booked for a call' : addOn ? 'Up to 30 min · alongside your ' + mineS.name : (S.rule || ''),
       oneAsk: !!st.oneAsk && blocked,
       oneTitle: mineS ? 'You already have ' + mineS.name : '',
@@ -1123,6 +1134,7 @@ class Component extends DCLogic {
       cpCta: (st.cp || 0) === 2 ? 'Find ' + S.name : (st.cp || 0) === 1 ? 'Linking…' : 'I took it',
       cpChoose: (st.cp || 0) === 1 && !st.cpBusy && !st.qr, cpShowCta: !((st.cp || 0) === 1 && !st.cpBusy),
       cpNfc: () => this.cpDoLink(),
+      cpNfcHint: (st.cp || 0) === 1 && !st.cpBusy && !st.qr,
       cpQr: () => { this.setState({ qr: 1 }); clearTimeout(this._qr); this._qr = setTimeout(() => { this.setState({ qr: 2 }); this.buzz(20); this.tick(); this._qr = setTimeout(() => { this.setState({ qr: 0 }); this.cpDoLink(true); }, 700); }, 1700); },
       qrCancel: () => { clearTimeout(this._qr); this.setState({ qr: 0 }); },
       qrOn: !!st.qr && st.scr === 6, qrOk: st.qr === 2,
@@ -1186,9 +1198,9 @@ class Component extends DCLogic {
               return {
                 label: p.label, isFront: k === nf, title: p.title, section: p.section,
                 lh: p.label.slice(0, sp), lv: p.label.slice(sp),
-                style: 'filter: ' + MSHADOW(moving || lifted) + '; ' + 'width: ' + sz[0] + 'px; height: ' + sz[1] + 'px; z-index: ' + z + '; transform: rotate(' + (sz[2] + ang) + 'deg); opacity: ' + (away && !moving ? 0 : 1) + '; transition: ' + (moving ? 'filter .2s ease' : 'transform .6s cubic-bezier(.3,1.15,.4,1), opacity .25s ease .35s, filter .45s cubic-bezier(.3,.8,.3,1)') + ';' + (away && !moving ? ' pointer-events: none;' : ''),
+                style: 'width: ' + sz[0] + 'px; height: ' + sz[1] + 'px; z-index: ' + z + '; transform: rotate(' + (sz[2] + ang) + 'deg); opacity: ' + (away && !moving ? 0 : 1) + '; transition: ' + (moving ? 'none' : 'transform .6s cubic-bezier(.3,1.15,.4,1), opacity .25s ease .35s') + ';' + (away && !moving ? ' pointer-events: none;' : ''),
                 faceF: 'background: ' + p.bg + '; color: ' + p.ink + '; clip-path: ' + this.deckle(sz[0], sz[1], k * 17 + 3),
-                pshadow: 'filter: ' + MSHADOW(moving || lifted) + '; transition: filter .45s cubic-bezier(.3,.8,.3,1)',
+                shadeF: 'background: ' + p.bg + '; clip-path: ' + this.deckle(sz[0], sz[1], k * 17 + 3),
                 cornerH: 'right: 50px; bottom: 10px; color: ' + p.ink,
                 cornerV: 'right: 10px; bottom: 10px; color: ' + p.ink,
                 go: e => { if (this._mfMoved) return; if (e && e.stopPropagation) e.stopPropagation(); const n = this.state.mflip || 0; if (k !== n) this.setState({ mflip: k, mfDrag: null }); },

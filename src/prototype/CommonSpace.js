@@ -77,6 +77,11 @@ class CommonSpace extends Base {
       this.setState({ mfLift: [prevState.mflip || 0, this.state.mflip || 0] });
       this._mfL = setTimeout(() => this.setState({ mfLift: null }), 520);
     }
+    // Coaster: no NFC button. While the "tap your phone to the coaster" instruction is up, the
+    // prototype pretends the phone detected the coaster after a short moment.
+    const wantNfc = this.state.scr === 6 && (this.state.cp || 0) === 1 && !this.state.cpBusy && !this.state.qr;
+    if (wantNfc && !this._nfcT) this._nfcT = setTimeout(() => { this._nfcT = null; if (this.state.scr === 6 && (this.state.cp || 0) === 1 && !this.state.cpBusy && !this.state.qr) this.cpDoLink(); }, 3200);
+    if (!wantNfc && this._nfcT) { clearTimeout(this._nfcT); this._nfcT = null; }
     syncChromeColour(); // cheap and batched: re-sample after any change on screen
   }
   // Marks <html> as "moving" while any 3D view is dragged or easing (transitions run up to .9 s),
