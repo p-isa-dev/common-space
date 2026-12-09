@@ -2,6 +2,7 @@
 import { makeDC, setLiteStyles } from '../dc/runtime.jsx';
 import { LITE } from './quality.js';
 import { saveSnapshot, takeSnapshot } from './resume.js';
+import { syncChromeColour } from '../chromeColor.js';
 import Logic from './logic.js';
 import template from './template.js';
 import { PhoneReporter, myBooking, overlay, POLL_MS } from './sync.js';
@@ -23,6 +24,7 @@ const Base = makeDC(Logic, template, 'CommonSpaceView');
 class CommonSpace extends Base {
   componentDidMount() {
     if (super.componentDidMount) super.componentDidMount();
+    syncChromeColour(); setTimeout(syncChromeColour, 700);
     if (this.props.tvMode) {
       this._baseStat = this.state.stat;
       const poll = async () => {
@@ -52,6 +54,10 @@ class CommonSpace extends Base {
     if (super.componentDidUpdate) super.componentDidUpdate(prevProps, prevState, snap);
     if (this._reporter) { this._reporter.update(myBooking(this.state)); saveSnapshot(this.state); }
     this.trackMotion(prevState);
+    if (prevState.scr !== this.state.scr || prevState.boot !== this.state.boot || prevState.demo !== this.state.demo || prevState.sheet !== this.state.sheet || prevState.ck !== this.state.ck) {
+      syncChromeColour();
+      setTimeout(syncChromeColour, 700); // again once screen transitions have finished
+    }
   }
   // Marks <html> as "moving" while any 3D view is dragged or easing (transitions run up to .9 s),
   // so the CSS can pause the cat animations for those frames.
