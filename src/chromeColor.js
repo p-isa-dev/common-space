@@ -11,10 +11,10 @@ function ensure() {
     meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) { meta = document.createElement('meta'); meta.name = 'theme-color'; document.head.appendChild(meta); }
   }
-  if (!strip) {
+  if (!strip) { // measures the status bar height; draws nothing
     strip = document.createElement('div');
     strip.setAttribute('aria-hidden', 'true');
-    strip.style.cssText = 'position:fixed;left:0;right:0;top:0;height:max(1px,env(safe-area-inset-top));z-index:2147483647;pointer-events:none';
+    strip.style.cssText = 'position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);visibility:hidden;pointer-events:none';
     document.body.appendChild(strip);
   }
 }
@@ -38,23 +38,28 @@ function apply() {
   const root = document.documentElement;
   // Top: status bar area and page background.
   const top = strip.getBoundingClientRect().height;
-  const c = colourAt(window.innerWidth / 2, top + 2);
+  const col0 = document.querySelector('#root .scr');
+  const topY = col0 ? Math.max(top, col0.getBoundingClientRect().top) + 2 : top + 2;
+  const c = colourAt(window.innerWidth / 2, topY);
   if (c !== last) {
     last = c;
     meta.setAttribute('content', c);
-    strip.style.background = c;
-    root.style.background = c;
-    document.body.style.background = c;
+    root.style.setProperty('--cs-top', c);
+    root.dataset.top = c === PAPER ? 'paper' : 'solid';
   }
   // Bottom: the strip kept clear for the Home indicator (see routes/Mobile.jsx) takes the colour of the
   // bottom of the screen; paper keeps its texture.
   const col = document.querySelector('#root .scr');
-  const bottomY = col ? col.getBoundingClientRect().bottom - 2 : window.innerHeight - 2;
+  // Sample inside what the browser reports as the viewport: iOS may report it one status bar short.
+  const bottomY = Math.min(col ? col.getBoundingClientRect().bottom - 2 : Infinity, window.innerHeight - 2);
   const b = colourAt(window.innerWidth / 2, bottomY);
   if (b !== lastBottom) {
     lastBottom = b;
     root.style.setProperty('--cs-edge', b);
     root.dataset.edge = b === PAPER ? 'paper' : 'solid';
+    // Anything outside the app (overscroll, rotation) shows the page background.
+    root.style.background = b;
+    document.body.style.background = b;
   }
 }
 

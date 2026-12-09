@@ -7,9 +7,10 @@
     <meta name="theme-color" content="#c14a29" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
-    <!-- "default" keeps the app below an opaque status bar. "black-translucent" draws the page under it, which on
-         recent iOS adds a blur over the top of the app and leaves a white strip at the bottom. -->
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <!-- black-translucent: the page runs under the status bar, so the status bar area shows the current screen's
+         own colour (orange on the loading screen, paper elsewhere) instead of a fixed bar. The app keeps its
+         content below the status bar and fills the area behind it (see routes/Mobile.jsx and chromeColor.js). -->
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Common Space" />
     <link rel="apple-touch-icon" href="/icon-180.png" />
     <link id="manifest" rel="manifest" href="/manifest.webmanifest" />

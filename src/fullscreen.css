@@ -11,3 +11,5 @@
 /* Edges around the phone app (the Home indicator strip) match the bottom of the current screen:
    paper texture on paper screens, the screen's solid colour otherwise (e.g. the orange loading screen). */
 html:not([data-edge="paper"]) .csEdge.paper{background:var(--cs-edge,#d4c9bd)}
+/* Behind the status bar: the colour at the top of the current screen (paper texture on paper screens). */
+html:not([data-top="paper"]) .csTop.paper{background:var(--cs-top,#d4c9bd)}

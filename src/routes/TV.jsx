@@ -31,8 +31,8 @@ export default function TV() {
   // Tapping anywhere on the display goes fullscreen (the TV view has nothing else to tap).
   const tap = () => { if (!full && canFullscreen()) enterFullscreen({ landscape: true }); };
   return (
-    <div className={idle ? 'csFsIdle' : ''} onClick={tap}
-      style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#f3eee6', cursor: idle ? 'none' : 'default' }}>
+    <div className={'paper' + (idle ? ' csFsIdle' : '')} onClick={tap}
+      style={{ position: 'fixed', left: 0, top: 0, width: '100%', height: h, overflow: 'hidden', cursor: idle ? 'none' : 'default' }}>
       <div style={{ width: w / scale, height: h / scale, position: 'absolute', left: 0, top: 0, transform: `scale(${scale})`, transformOrigin: '0 0' }}>
         <CommonSpace tvMode />
       </div>

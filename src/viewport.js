@@ -15,11 +15,23 @@ function insets() {
   return { top: parseFloat(cs.paddingTop) || 0, bottom: parseFloat(cs.paddingBottom) || 0 };
 }
 
+const standalone = () => window.navigator.standalone === true ||
+  window.matchMedia('(display-mode: standalone)').matches || window.matchMedia('(display-mode: fullscreen)').matches;
+
 const read = () => {
   const vv = window.visualViewport;
   const ins = insets();
   // visualViewport shrinks while pinch-zoomed; innerWidth/Height are the layout viewport.
-  return { w: window.innerWidth, h: Math.round(vv && vv.scale === 1 ? vv.height : window.innerHeight), safeTop: ins.top, safeBottom: ins.bottom };
+  let h = Math.round(vv && vv.scale === 1 ? vv.height : window.innerHeight);
+  // A Home Screen app on iPhone with a see-through status bar reports a viewport one status bar shorter
+  // than the screen, although the page is drawn on the whole screen. Use the real screen height there,
+  // so the background reaches the bottom edge.
+  if (standalone() && window.screen) {
+    const portrait = window.innerHeight >= window.innerWidth;
+    const screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    if (screenH > h && screenH - h <= 80) h = screenH;
+  }
+  return { w: window.innerWidth, h, safeTop: ins.top, safeBottom: ins.bottom };
 };
 
 export function useViewport() {
