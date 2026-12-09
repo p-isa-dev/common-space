@@ -24,25 +24,18 @@ const read = () => {
   // visualViewport shrinks while pinch-zoomed; innerWidth/Height are the layout viewport.
   let h = Math.round(vv && vv.scale === 1 ? vv.height : window.innerHeight);
   let top = ins.top, bottom = ins.bottom;
-  // Home Screen app on iPhone with a see-through status bar: the page is drawn on the whole screen, but
-  // iOS reports a viewport one status bar shorter than the screen, and some versions report no safe-area
-  // insets at all. Use the real screen height, and when the insets are missing, take the status bar height
-  // from the gap and assume the standard Home indicator.
+  // Home Screen app on iPhone with a see-through status bar. Measured on an iPhone (iOS 18): the page is one
+  // status bar shorter than the screen (797 of 844), the status bar sits over its top (inset 47), and the
+  // strip below the page is never drawn, so the Home indicator is already outside it. So: always use the
+  // height the browser reports, keep clear of the status bar at the top, and reserve nothing at the bottom.
+  // (If the page does fill the screen, the reported insets are used as they are.)
   const portrait = window.innerHeight >= window.innerWidth;
   if (standalone() && portrait && window.screen) {
     const screenH = Math.max(screen.width, screen.height);
     const gap = screenH - h;
-    if (gap > 0 && gap <= 80) {
-      if (top) {
-        // Insets reported: the page is drawn on the whole screen; use its full height.
-        h = screenH;
-        if (!bottom && top >= 40) bottom = 34;
-      } else if (gap >= 20) {
-        // No insets reported (seen on recent iOS): the page is one status bar short of the screen and the
-        // status bar sits over its top; the strip below the page is outside it, so it is never drawn on.
-        // Keep the app inside the page: clear of the status bar at the top, nothing reserved at the bottom.
-        top = gap;
-      }
+    if (gap >= 20 && gap <= 80) {
+      if (!top) top = gap;
+      bottom = 0;
     }
   }
   return { w: window.innerWidth, h, safeTop: top, safeBottom: bottom,
