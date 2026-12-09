@@ -43,7 +43,8 @@ function apply() {
   const c = colourAt(window.innerWidth / 2, topY);
   if (c !== last) {
     last = c;
-    meta.setAttribute('content', c);
+    // theme-color stays paper (index.html): iOS reads it when the app opens, and on the orange loading
+    // screen it would keep an orange bar for the whole session.
     root.style.setProperty('--cs-top', c);
     root.dataset.top = c === PAPER ? 'paper' : 'solid';
   }
