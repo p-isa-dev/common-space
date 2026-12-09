@@ -23,20 +23,24 @@ const read = () => {
   const ins = insets();
   // visualViewport shrinks while pinch-zoomed; innerWidth/Height are the layout viewport.
   let h = Math.round(vv && vv.scale === 1 ? vv.height : window.innerHeight);
-  // A Home Screen app on iPhone with a see-through status bar reports a viewport one status bar shorter
-  // than the screen, although the page is drawn on the whole screen. Use the real screen height there,
-  // so the background reaches the bottom edge. Only when the page really runs under the status bar
-  // (a top safe-area inset): with a solid status bar the reported height is already right.
-  if (standalone() && ins.top > 0 && window.screen) {
-    const portrait = window.innerHeight >= window.innerWidth;
-    const screenH = portrait ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
-    if (screenH > h && screenH - h <= 80) h = screenH;
+  let top = ins.top, bottom = ins.bottom;
+  // Home Screen app on iPhone with a see-through status bar: the page is drawn on the whole screen, but
+  // iOS reports a viewport one status bar shorter than the screen, and some versions report no safe-area
+  // insets at all. Use the real screen height, and when the insets are missing, take the status bar height
+  // from the gap and assume the standard Home indicator.
+  const portrait = window.innerHeight >= window.innerWidth;
+  if (standalone() && portrait && window.screen) {
+    const screenH = Math.max(screen.width, screen.height);
+    const gap = screenH - h;
+    if (gap > 0 && gap <= 80) {
+      if (!top && gap >= 20) top = gap;
+      if (top) {
+        h = screenH;
+        if (!bottom && top >= 40) bottom = 34;
+      }
+    }
   }
-  // Under a see-through status bar on a Face ID iPhone there is always a Home indicator, but some iOS
-  // versions report no bottom inset to Home Screen apps; assume the standard 34px then.
-  let bottom = ins.bottom;
-  if (!bottom && standalone() && ins.top >= 40 && window.innerHeight > window.innerWidth) bottom = 34;
-  return { w: window.innerWidth, h, safeTop: ins.top, safeBottom: bottom,
+  return { w: window.innerWidth, h, safeTop: top, safeBottom: bottom,
     raw: { innerH: window.innerHeight, vvH: vv ? Math.round(vv.height) : null, screenH: window.screen ? screen.height : null,
       insetTop: ins.top, insetBottom: ins.bottom, standalone: standalone() } };
 };

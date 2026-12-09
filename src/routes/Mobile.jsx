@@ -37,7 +37,8 @@ export default function Mobile() {
   // areas behind them are filled with the current screen's colour (csTop / csEdge, see chromeColor.js),
   // so they read as part of the screen rather than as bars. The bottom buttons already sit 30px up, so
   // only the part of the Home indicator area above that is reserved.
-  const top = safeTop, bottom = Math.max(0, safeBottom - 12);
+  // iOS also blurs a band just below the status bar, so leave 12px more under it.
+  const top = safeTop > 0 ? safeTop + 12 : 0, bottom = Math.max(0, safeBottom - 12);
   const h = vh - top - bottom;
   const s = Math.min(1, h / DESIGN_H);
   const bw = w / s, bh = h / s;                 // the box the app lays out in, in design px
