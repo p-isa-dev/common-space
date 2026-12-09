@@ -496,6 +496,14 @@ class Component extends DCLogic {
     const lk = box(592, 300, 0, 34, 130, 50, Object.assign({}, lkm, { xl: 'radial-gradient(circle at 50% 26%,#d9a548 0 2.3px,rgba(169,88,63,.9) 2.4px 2.9px,transparent 3.1px) 0 0/25px 32.5px,repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 23.8px,#a9583f 23.8px 25px),repeating-linear-gradient(180deg,transparent 0 31.3px,#a9583f 31.3px 32.5px),' + lkm.x }), 0);
     for (let i = 0; i < 2; i++) for (let j = 0; j < 4; j++) box(589, 300 + j * 32.5 + 21, i * 25 + 8, 3, 2.5, 8, { top: '#2b2725', edge: INK, y: '#2b2725', x: '#2b2725' }, 0);
     label(lk, 34, 130, 50, 'Lockers', pillFix);
+    // Café counter, left of the entrance: where café orders are picked up.
+    shadow(150, 392, 130, 40, 8, 0.15);
+    const cfm = mat('#e3c9a8');
+    const cf = box(150, 392, 0, 130, 40, 26, cfm, 6);
+    box(148, 390, 26, 134, 44, 3, M.wood, 10);
+    box(166, 397, 29, 30, 18, 20, { top: '#3a3633', edge: INK, y: '#4a4542', x: '#2b2725' }, 3);
+    [0, 1, 2].forEach(i => box(212 + i * 15, 404, 29, 10, 10, 10, { top: '#f6f0e8', edge: INK, y: '#f6f0e8', x: '#e8e0d5' }, 5));
+    label(cf, 130, 40, 46, v.cafeHere ? 'Café · pick up here' : 'Café', pillFix);
     plant(108, 404, 1.1); plant(414, 300, 1); plant(24, 420, 1);
 
     this.seats().forEach(s => {
@@ -646,11 +654,13 @@ class Component extends DCLogic {
     const fx = FX ? FX.fx : { stage: '', floors: [], posts: [] };
     const fxCur = FX ? FX.cur : { title: '', sub: '', open: 0, bub: '', cta: '', ctaCls: 'cta' };
     const seatPt = q => q.chair ? [q.chair[0] + 11, q.chair[1] + 9] : [q.x + q.w / 2, q.y + q.d + 6];
-    const tgt = seatPt(S);
-    const ROUTE = this.navRoute(tgt, [320, 466]) || [[320, 466], [385, 446], [385, tgt[1] + 16], [tgt[0], tgt[1] + 16], [tgt[0], tgt[1]]];
+    const toCafe = st.navTo === 'cafe', CAFE = [215, 378];
+    const myId = Object.keys(st.stat).find(k => st.stat[k].s === 'mine-in') || st.sel, myS = byId[myId] || S;
+    const tgt = toCafe ? CAFE : seatPt(S), navFrom = toCafe ? seatPt(myS) : [320, 466];
+    const ROUTE = this.navRoute(tgt, navFrom) || (toCafe ? [navFrom, [navFrom[0], CAFE[1]], CAFE] : [[320, 466], [385, 446], [385, tgt[1] + 16], [tgt[0], tgt[1] + 16], [tgt[0], tgt[1]]]);
     const np = Math.min(1, st.navP || 0);
     let routeLen = 0; for (let i = 1; i < ROUTE.length; i++) routeLen += Math.hypot(ROUTE[i][0] - ROUTE[i - 1][0], ROUTE[i][1] - ROUTE[i - 1][1]);
-    const navInfo = { done: np >= 1, dist: Math.max(0, Math.round(routeLen * (1 - np) / 12)) + ' m', step: np >= 1 ? 'You\u2019re at ' + S.name : np < 0.25 ? 'Head toward the front desk' : np < 0.55 ? 'Pass the desk, then turn left' : 'Your table is on the ' + (tgt[0] < 385 ? 'left' : 'right'), sub: S.name + ' · ' + (S.amen || ''), arrow: 'transform: rotate(' + (np >= 1 ? 0 : np < 0.25 ? 45 : np < 0.55 ? -90 : (tgt[0] < 385 ? -90 : 90)) + 'deg); transition: transform .4s ease' };
+    const navInfo = toCafe ? { done: np >= 1, dist: Math.max(0, Math.round(routeLen * (1 - np) / 12)) + ' m', step: np >= 1 ? 'You\u2019re at the café counter' : np < 0.5 ? 'Head toward the entrance' : 'The café is just left of the entrance', sub: np >= 1 ? 'Show coaster #07 to collect your order' : 'Your order is ready · ' + myS.name + ' stays held', arrow: 'transform: rotate(' + (np >= 1 ? 0 : np < 0.5 ? 180 : -90) + 'deg); transition: transform .4s ease' } : { done: np >= 1, dist: Math.max(0, Math.round(routeLen * (1 - np) / 12)) + ' m', step: np >= 1 ? 'You\u2019re at ' + S.name : np < 0.25 ? 'Head toward the front desk' : np < 0.55 ? 'Pass the desk, then turn left' : 'Your table is on the ' + (tgt[0] < 385 ? 'left' : 'right'), sub: S.name + ' · ' + (S.amen || ''), arrow: 'transform: rotate(' + (np >= 1 ? 0 : np < 0.25 ? 45 : np < 0.55 ? -90 : (tgt[0] < 385 ? -90 : 90)) + 'deg); transition: transform .4s ease' };
     const posAt = dd => { dd = Math.max(0, Math.min(routeLen, dd)); for (let i = 1; i < ROUTE.length; i++) { const L = Math.hypot(ROUTE[i][0] - ROUTE[i - 1][0], ROUTE[i][1] - ROUTE[i - 1][1]); if (dd <= L || i === ROUTE.length - 1) { const t = L ? Math.min(1, dd / L) : 0; return [ROUTE[i - 1][0] + (ROUTE[i][0] - ROUTE[i - 1][0]) * t, ROUTE[i - 1][1] + (ROUTE[i][1] - ROUTE[i - 1][1]) * t]; } dd -= L; } return ROUTE[ROUTE.length - 1]; };
     let navCam = { rot: -38, zoom: 0.5, cx: null, cy: null, py: -60 };
     if (st.scr === 7) {
@@ -660,7 +670,7 @@ class Component extends DCLogic {
       const zin = Math.min(1, np / 0.12);
       navCam = np >= 1 ? { rot: hd, zoom: 1.05, cx: tgt[0], cy: tgt[1], py: 40 } : { rot: -38 + (hd + 38) * zin, zoom: 0.5 + 0.42 * zin, cx: 320 + (me[0] - 320) * zin, cy: 235 + (me[1] - 235) * zin, py: -60 + 150 * zin };
     } else this._navRot = null;
-    const phN = st.scr !== 7 ? { stage: '', floor: '', objs: [] } : this.scene({ look: null, tv: false, rot: navCam.rot, tilt: 56 + 6 * Math.min(1, np / 0.12), zoom: navCam.zoom, cx: navCam.cx, cy: navCam.cy, drag: false, px: 0, py: navCam.py, ease: 'transform .6s cubic-bezier(.3,.6,.4,1)', filter: 'All', sel: st.sel, stat: st.stat, occ: st.sel, route: { pts: ROUTE, p: np } });
+    const phN = st.scr !== 7 ? { stage: '', floor: '', objs: [] } : this.scene({ look: null, tv: false, cafeHere: toCafe, rot: navCam.rot, tilt: 56 + 6 * Math.min(1, np / 0.12), zoom: navCam.zoom, cx: navCam.cx, cy: navCam.cy, drag: false, px: 0, py: navCam.py, ease: 'transform .6s cubic-bezier(.3,.6,.4,1)', filter: 'All', sel: st.sel, stat: st.stat, occ: st.sel, route: { pts: ROUTE, p: np } });
     let vig = { stage: '', floor: '', objs: [] };
     if (st.scr === 2) { const vs = Object.assign({}, st.stat); vs[st.sel] = { s: 'mine-in', t: '10:00' }; const fz = byId[st.sel]; vig = this.scene({ look: null, tv: false, rot: (st.trot == null ? -30 : st.trot) + (st.vrot || 0), tilt: 58, zoom: fz.kind === 'Desks' ? 1.55 : 1.25, cx: fz.x + fz.w / 2, cy: fz.y + fz.d / 2, drag: true, px: 0, py: 48, filter: 'All', sel: st.sel, stat: vs, only: st.sel, party: st.party || 4,  }); }
     const KIND1 = { 'Desks': 'Desk', 'Pods': 'Pod', 'Call rooms': 'Call room' };
@@ -1099,9 +1109,9 @@ class Component extends DCLogic {
       sentDone: () => { this.setState({ sent: null, odetail: false }); this.backToTable(); },
       ordUndo: e => { if (e && e.stopPropagation) e.stopPropagation(); if (this.state.ord) this.cancelOrd(this.state.ord.id, false); },
       ordGrace: !!st.ord && st.ord.stage < 0,
-      hasOrd: !!st.ord && st.scr === 3 && !this._upNow, noOrd: !st.ord, ckVis: (!!st.ord && st.scr === 3 && !this._upNow) ? 'hidden' : 'visible',
+      hasOrd: !!st.ord && st.scr === 3 && !this._upNow, noOrd: !st.ord, ckVis: st.scr === 3 && (this._upNow || !!st.ord) ? 'hidden' : 'visible',
       ordTitle: st.ord ? (st.ord.stage >= 3 ? 'Picked up · enjoy!' : st.ord.stage === 2 ? 'Ready at the café counter' : 'Order · ' + st.ord.n + ' item' + (st.ord.n > 1 ? 's' : '') + ((st.ords || []).filter(o => o.stage < 3).length > 1 ? ' (+' + ((st.ords || []).filter(o => o.stage < 3).length - 1) + ' more)' : '')) : '',
-      ordSub: st.ord ? (st.ord.stage < 0 ? 'Sending in ' + Math.ceil(st.ord.grace) + 's' : ['Received · about 6 min', 'Preparing · about 3 min', 'Show coaster #07 at pickup', ''][st.ord.stage]) : '',
+      ordSub: st.ord ? (st.ord.stage < 0 ? 'Sending in ' + Math.ceil(st.ord.grace) + 's' : ['Received · about 6 min', 'Preparing · about 3 min', 'Tap for directions · show coaster #07', ''][st.ord.stage]) : '',
       ordSteps: [0, 1, 2, 3].map(i => st.ord && st.ord.stage >= i ? 'ostep on' : 'ostep'),
       ordCls: 'ostat' + (st.ord && st.ord.stage === 2 ? ' ready' : ''),
       ordIco: st.ord && st.ord.stage >= 3 ? '✓' : '☕',
@@ -1142,12 +1152,14 @@ class Component extends DCLogic {
       cpCtaCls: (st.cp || 0) === 1 ? 'cta off' : 'cta',
       cpNext: () => { const c = this.state.cp || 0; if (c === 0) { clearTimeout(this._cpA); this.setState({ cp: 1 }); } else if (c === 2) this.go(7); },
       phN, navDist: navInfo.dist, navStep: navInfo.step, navSub: navInfo.sub, navArrow: navInfo.arrow,
-      navCta: navInfo.done ? 'I\u2019m at ' + S.name + ' · check in' : 'Walking… ' + navInfo.dist,
+      navToName: toCafe ? 'the café counter' : S.name,
+      navCta: toCafe ? (navInfo.done ? 'Got my order · back to ' + myS.name : 'Walking… ' + navInfo.dist) : navInfo.done ? 'I\u2019m at ' + S.name + ' · check in' : 'Walking… ' + navInfo.dist,
       navCtaCls: navInfo.done ? 'cta' : 'cta off',
       // Too early: the prototype's "now" is 10:00 (the first bookable slot). If your booking starts later and
       // the table is taken before then (someone still in it, or an earlier booking), ask the user to wait.
       navDone: () => {
         if (!navInfo.done) return;
+        if (toCafe) { const o = this.state.ord; if (o) this.patchOrd(o.id, { stage: 3 }); this.setState({ sel: myId, toast: 'Enjoy! Back at ' + myS.name }); clearTimeout(this._to); this._to = setTimeout(() => this.setState({ toast: '' }), 2600); this.go(3); return; }
         if (earlyInfo) { this.setState({ earlyAsk: true }); return; }
         this.go(3);
       },
@@ -1158,7 +1170,7 @@ class Component extends DCLogic {
       earlyTicket: () => { this.setState({ earlyAsk: false }); this.go(2); },
       s0: st.scr === 0, s1: st.scr === 1, s2: st.scr === 2, s3: st.scr === 3, s4: st.scr === 4, s5: st.scr === 5,
       steps: [[0, 'Home', 'Find a desk'], [1, 'Pick a table', '3D map, time, book'], [2, 'You\u2019re booked', 'Ticket + directions'], [6, 'Grab a coaster', 'Self-serve stand, link it'], [7, 'Find your table', 'Walk the route'], [3, 'Check in', 'Coaster on the mat'], [4, 'Café order', 'Pick up at the counter'], [5, 'End session', 'Receipt']].map((t, k) => ({ n: k + 1, name: t[1], hint: t[2], cls: st.scr === t[0] ? 'stp on' : 'stp', go: () => { clearTimeout(this._boot); this.setState({ demo: false, boot: false }); this.go(t[0]); } })),
-      goPick: () => this.go(1), goCheck: () => this.go(3), goCheck0: () => this.setState({ scr: 3 }), goOrder: () => this.go(4), goWrap: () => this.go(5),
+      goPick: () => this.go(1), goCheck: () => this.go(3), goCheck0: () => this.setState({ scr: 3 }), goOrder: () => { const o = this.state.ord; if (o && o.stage === 2 && this.state.scr === 3) { this._toCafe = true; this.go(7); return; } this.go(4); }, goWrap: () => this.go(5),
       goHome: () => this.go(0), restart: () => this.restart(), bootOn: !!this.state.boot, demo: !!this.state.demo, demoOpen: () => this.setState({ demo: true }), demoClose: () => this.setState({ demo: false }), demoRestart: () => { this.setState({ demo: false }); this.restart(); }, bootCls: this.state.boot === 'out' ? 'boot out' : 'boot', bootTap: () => { if (this.state.boot !== true) return; this.setState({ boot: 'out' }); clearTimeout(this._boot); this._boot = setTimeout(() => this.setState({ boot: false }), 450); },
       ...(() => {
         const IMG = { coffee: '/assets/7bd7b5f1b16401383e1c62018cb04e73.webp', latte: '/assets/a6c636d549b3ed5edb7621254c418962.webp', matcha: '/assets/35b2f3cca5f2b4ae81f307cb54ca7237.webp', tea: '/assets/e29abf8c4ba6ee367b72e22c84ef2592.webp', croissant: '/assets/c7b4ab7958de898ca4792beb04be7db2.webp', toast: '/assets/30099948402d484e1f8514167f328ba8.webp', cookie: '/assets/cbcc82bc0c1335450b1c93bb87c96c7c.webp' };
@@ -1287,6 +1299,7 @@ class Component extends DCLogic {
     if (i === 5) { clearInterval(this._tk); clearTimeout(this._warnT); this.setState({ ck: 0, warn: null, endAsk: false, ext: 0 }); }
     if (i === 5) { const s5 = Object.assign({}, this.state.stat); Object.keys(s5).forEach(k => { if (s5[k].s === 'mine-in' || s5[k].s === 'mine-b') s5[k] = { s: 'open' }; }); this.setState({ stat: s5, focus: null, rot: this.nearRot(-38), zoom: 0.54, px: 12, py: -10 }); }
     clearInterval(this._nav);
+    this.setState({ navTo: i === 7 && this._toCafe ? 'cafe' : null }); this._toCafe = false;
     if (i === 7) { this.setState({ navP: 0 }); this._nav = setInterval(() => { const p = (this.state.navP || 0) + 0.025; this.setState({ navP: Math.min(1, p) }); if (p >= 1) clearInterval(this._nav); }, 160); }
   }
   restart() {
