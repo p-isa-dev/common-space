@@ -1,7 +1,17 @@
 {
   "framework": "vite",
   "rewrites": [
-    { "source": "/intro", "destination": "/intro/index.html" },
-    { "source": "/((?!api/|assets/|intro/).*)", "destination": "/index.html" }
+    {
+      "source": "/intro",
+      "destination": "/intro/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/admin/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/|intro/|admin/).*)",
+      "destination": "/index.html"
+    }
   ]
 }

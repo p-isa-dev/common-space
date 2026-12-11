@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common Space · Provider dashboard</title>
+<link rel="icon" href="/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700;800&family=Courier+Prime:wght@400;700&display=swap">
+<style>
+:root{--rust:#a9583f;--orange:#c14a29;--cocoa:#4a3426;--taupe:#8a7362;--paper:#f6f0e8;--paper2:#f3eee6;--sand:#e8e0d5;--sand2:#ebe4da;--char:#2b2725;--mustard:#d9a548;--terra:#c8714f;--green:#5f8a45;--line:rgba(169,88,63,.28)}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--cocoa);font:500 14px/1.45 Inter,system-ui,sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .4 0 0 0 0 .3 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+a{color:var(--rust)}
+.top{display:flex;align-items:center;gap:16px;padding:18px 40px;border-bottom:1.2px solid var(--line);position:relative;flex-wrap:wrap}
+.top img{width:44px;height:44px;border-radius:10px;display:block}
+.brand{display:flex;flex-direction:column}
+.brand b{font:800 20px/1.1 'Bricolage Grotesque',Inter,sans-serif}
+.brand span{color:var(--taupe);font-size:13px}
+.top .sp{flex:1}
+.live{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:#e3ecd9;color:#3f6a2b;font:700 13px Inter,sans-serif}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 1.6s infinite}
+.live.off{background:var(--sand2);color:var(--taupe)}.live.off i{background:var(--taupe);animation:none}
+@keyframes pulse{50%{opacity:.35}}
+.btn{height:40px;padding:0 18px;border:none;border-radius:999px;background:var(--rust);color:var(--paper);font:700 14px Inter,sans-serif;cursor:pointer}
+.btn.ghost{background:var(--paper);color:var(--rust);box-shadow:inset 0 0 0 2px var(--rust)}
+.btn:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--mustard);outline-offset:2px}
+main{max-width:1360px;margin:0 auto;padding:28px 40px 60px;position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:22px}
+.card{background:var(--paper2);border-radius:16px;padding:22px 24px;box-shadow:0 10px 30px -14px rgba(40,30,20,.35),inset 0 0 0 1.2px rgba(74,52,38,.1)}
+.eyebrow{margin:0 0 4px;font:700 11px Inter,sans-serif;letter-spacing:.16em;color:var(--rust);text-transform:uppercase}
+h2{margin:0;font:800 24px/1.15 'Bricolage Grotesque',Inter,sans-serif;letter-spacing:-.01em}
+.sub{margin:4px 0 0;color:var(--taupe);font-size:13px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.kpi{grid-column:span 3;display:flex;flex-direction:column;gap:2px}
+.kpi .n{font:800 40px/1 'Bricolage Grotesque',Inter,sans-serif;color:var(--cocoa)}
+.kpi .n small{font:700 16px Inter,sans-serif;color:var(--taupe);margin-left:4px}
+.kpi .l{color:var(--taupe);font-size:13px}
+.bar{height:8px;border-radius:999px;background:var(--sand);overflow:hidden;display:flex;margin-top:10px}
+.bar span{display:block;height:100%}
+.occ{grid-column:span 7}.chk{grid-column:span 5}.zones{grid-column:span 12}.exp{grid-column:span 12}
+@media (max-width:1100px){.kpi{grid-column:span 6}.occ,.chk{grid-column:span 12}}
+@media (max-width:640px){main,.top{padding-left:18px;padding-right:18px}.kpi{grid-column:span 12}}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font:600 12px Inter,sans-serif;color:var(--taupe)}
+.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:12px;height:12px;border-radius:4px;display:inline-block;box-shadow:inset 0 0 0 1.2px rgba(74,52,38,.25)}
+.plan{width:100%;height:auto;display:block}
+.plan .tb{cursor:default}
+.plan text{font-family:Inter,sans-serif}
+table{width:100%;border-collapse:collapse}
+th{font:700 11px Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--rust);text-align:left;padding:8px 10px;background:var(--sand);}
+th:first-child{border-radius:10px 0 0 10px}th:last-child{border-radius:0 10px 10px 0}
+td{padding:10px;border-bottom:1.2px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.tag{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font:700 12px Inter,sans-serif}
+.s-open{background:var(--sand);color:var(--rust)}.s-booked{background:var(--mustard);color:var(--cocoa)}.s-inuse{background:var(--terra);color:var(--paper)}
+.mono{font-family:'Courier Prime',monospace}
+.scroll{overflow-x:auto}
+input[type=number],select{height:34px;border-radius:10px;border:1.2px solid rgba(74,52,38,.25);background:var(--paper);color:var(--cocoa);font:600 13px Inter,sans-serif;padding:0 10px}
+input[type=number]{width:76px}
+.switch{display:inline-flex;align-items:center;gap:8px;cursor:pointer;font:600 13px Inter,sans-serif}
+.switch input{width:18px;height:18px;accent-color:var(--rust)}
+.saved{font:600 12px Inter,sans-serif;color:var(--green);opacity:0;transition:opacity .3s}.saved.on{opacity:1}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{height:32px;padding:0 14px;border:none;border-radius:999px;background:var(--sand2);color:var(--cocoa);font:600 13px Inter,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(40,30,20,.12)}
+.chip[aria-pressed=true]{background:var(--paper);color:var(--rust);box-shadow:0 3px 0 var(--rust),inset 0 0 0 2px var(--rust)}
+.note{font-size:12px;color:var(--taupe)}
+.exprow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.stats div{background:var(--sand2);border-radius:12px;padding:10px 12px}
+.stats b{display:block;font:800 22px 'Bricolage Grotesque',Inter,sans-serif}
+.stats span{font-size:12px;color:var(--taupe)}
+</style>
+</head>
+<body>
+<header class="top">
+<img src="/intro/logo.png" alt="Common Space">
+<div class="brand"><b>Provider dashboard</b><span>Carnegie Library of Pittsburgh – Main · 4400 Forbes Ave</span></div>
+<div class="sp"></div>
+<label class="note" for="floor">Floor</label>
+<select id="floor"><option>Floor 1 · Coworking</option><option disabled>Floor 2 · Quiet reading (coming soon)</option><option disabled>Floor 3 · Studios (coming soon)</option></select>
+<span class="live" id="live"><i></i><span id="liveTxt">Connecting…</span></span>
+<a class="btn ghost" href="/tv" style="display:inline-flex;align-items:center;text-decoration:none">Open floor TV</a>
+</header>
+
+<main>
+<section class="card kpi" aria-label="Occupied now"><p class="eyebrow">Occupied now</p><div class="n" id="kOcc">–</div><div class="l" id="kOccL">tables with someone checked in</div><div class="bar" id="kBar"></div></section>
+<section class="card kpi" aria-label="Booked, not arrived"><p class="eyebrow">Booked · not arrived</p><div class="n" id="kBk">–</div><div class="l">held until check-in or grace period ends</div></section>
+<section class="card kpi" aria-label="Open"><p class="eyebrow">Open</p><div class="n" id="kOpen">–</div><div class="l">free to book or walk up</div></section>
+<section class="card kpi" aria-label="No-show rate"><p class="eyebrow">No-show rate · 7 days</p><div class="n" id="kNs">–</div><div class="l" id="kNsL">of bookings never checked in</div></section>
+
+<section class="card occ" aria-labelledby="occH">
+<div class="head"><div><p class="eyebrow">Live occupancy</p><h2 id="occH">Floor 1 right now</h2><p class="sub" id="occSub">Updates every 5 seconds from the app and coasters.</p></div>
+<div class="legend"><span><i style="background:var(--sand)"></i>Open</span><span><i style="background:var(--mustard)"></i>Booked</span><span><i style="background:var(--terra)"></i>In use</span></div></div>
+<svg class="plan" id="plan" viewBox="0 0 760 360" role="img" aria-label="Floor 1 plan with each table coloured by its status"></svg>
+<div class="scroll" style="margin-top:14px"><table aria-label="Table status"><thead><tr><th>Table</th><th>Zone</th><th>Status</th><th>Until</th><th>Source</th></tr></thead><tbody id="occT"></tbody></table></div>
+</section>
+
+<section class="card chk" aria-labelledby="chkH">
+<div class="head"><div><p class="eyebrow">Check-ins vs no-shows</p><h2 id="chkH">Last 7 days</h2><p class="sub">A no-show is a booking released after its grace period without a coaster check-in.</p></div></div>
+<div class="chips" role="group" aria-label="Zone filter" id="chkZones"></div>
+<svg id="chart" viewBox="0 0 460 250" role="img" aria-label="Bar chart of check-ins and no-shows per day" style="width:100%;height:auto;display:block;margin-top:14px"></svg>
+<div class="legend" style="margin-top:6px"><span><i style="background:var(--rust)"></i>Checked in</span><span><i style="background:var(--mustard)"></i>No-show</span></div>
+<div class="stats" id="chkStats"></div>
+<p class="note" style="margin:12px 0 0">Sample history for the demo. Live check-ins start counting once the pilot runs.</p>
+</section>
+
+<section class="card zones" aria-labelledby="zH">
+<div class="head"><div><p class="eyebrow">Zones and rules</p><h2 id="zH">How each part of the floor works</h2><p class="sub">Changes apply to new bookings. They save in this browser for the demo.</p></div><span class="saved" id="saved" role="status">Saved</span></div>
+<div class="scroll"><table><thead><tr><th>Zone</th><th>Tables</th><th>Max booking</th><th>Extend by</th><th>Grace before release</th><th>Calls allowed</th><th>Coaster check-in</th></tr></thead><tbody id="zT"></tbody></table></div>
+</section>
+
+<section class="card exp" aria-labelledby="eH">
+<div class="head"><div><p class="eyebrow">Export</p><h2 id="eH">Download as CSV</h2><p class="sub">Open in Excel, Google Sheets or Numbers.</p></div></div>
+<div class="exprow">
+<button class="btn" id="eOcc" type="button">Live occupancy</button>
+<button class="btn" id="eChk" type="button">Check-ins and no-shows (7 days)</button>
+<button class="btn ghost" id="eZones" type="button">Zones and rules</button>
+<span class="note" id="eNote"></span>
+</div>
+</section>
+</main>
+
+<script>
+(function(){
+var ST={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var ZONES=[
+ {id:'desk',name:'Desks',tables:['T1','T2','T3','T4','T5','T6','T7','T8'],max:240,ext:30,grace:15,calls:false,coaster:true},
+ {id:'pod',name:'Focus pods',tables:['PA','PB'],max:120,ext:30,grace:10,calls:false,coaster:true},
+ {id:'room',name:'Call rooms',tables:['R3'],max:30,ext:15,grace:5,calls:true,coaster:true},
+ {id:'studio',name:'Studio',tables:['SB'],max:120,ext:30,grace:10,calls:true,coaster:true}];
+var saved=ST.get('cs-admin-zones',null); if(saved) ZONES.forEach(function(z){var s=saved[z.id]; if(s) ['max','ext','grace','calls','coaster'].forEach(function(k){if(k in s) z[k]=s[k]})});
+var NAME={PA:'Pod A',PB:'Pod B',R3:'Room 3',SB:'Studio B'};
+function zoneOf(t){for(var i=0;i<ZONES.length;i++) if(ZONES[i].tables.indexOf(t)>=0) return ZONES[i]; return ZONES[0]}
+// Seed state shown in the app before anyone books (matches the phone prototype)
+var SEED={T1:{s:'booked',t:'11:00'},T2:{s:'open'},T3:{s:'open'},T4:{s:'inuse',t:'12:30'},T5:{s:'open'},T6:{s:'inuse',t:'13:15'},T7:{s:'open'},T8:{s:'booked',t:'11:30'},PA:{s:'open'},PB:{s:'inuse',t:'11:45'},R3:{s:'booked',t:'14:30'},SB:{s:'open'}};
+var live={}, lastOk=0;
+// Floor plan, top-down, in plan units
+var P={T1:[40,40,90,46],T2:[150,40,90,46],T3:[260,40,90,46],T4:[370,40,90,46],T5:[170,150,100,52],T6:[320,150,100,52],T7:[170,230,100,52],T8:[320,230,100,52],PA:[30,130,100,70],PB:[30,230,100,90],R3:[500,40,110,80],SB:[630,40,100,80]};
+function cur(){var o={};for(var k in SEED){o[k]={s:SEED[k].s,t:SEED[k].t||'',src:'Demo'}} for(var k2 in live){if(o[k2]) o[k2]={s:live[k2].s,t:live[k2].t||'',src:'Live · app'}} return o}
+var FILL={open:'#e8e0d5',booked:'#d9a548',inuse:'#c8714f'}, LBL={open:'Open',booked:'Booked',inuse:'In use'};
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function render(){
+ var c=cur(), ids=Object.keys(P), n={open:0,booked:0,inuse:0};
+ ids.forEach(function(k){n[c[k].s]++});
+ var tot=ids.length;
+ document.getElementById('kOcc').innerHTML=n.inuse+'<small>/ '+tot+'</small>';
+ document.getElementById('kOccL').textContent=Math.round(n.inuse/tot*100)+'% of tables have someone checked in';
+ document.getElementById('kBk').textContent=n.booked;
+ document.getElementById('kOpen').textContent=n.open;
+ document.getElementById('kBar').innerHTML='<span style="width:'+n.inuse/tot*100+'%;background:#c8714f"></span><span style="width:'+n.booked/tot*100+'%;background:#d9a548"></span>';
+ var s='<rect x="10" y="10" width="740" height="340" rx="14" fill="#f6f0e8" stroke="#a9583f" stroke-width="3"/>'
+  +'<rect x="40" y="18" width="420" height="6" rx="3" fill="#bcd6e0"/>'
+  +'<rect x="490" y="200" width="70" height="120" rx="10" fill="#cfe0c3" stroke="#a9583f" stroke-width="1.5"/><text x="525" y="264" text-anchor="middle" font-size="11" font-weight="700" fill="#4a3426" letter-spacing="1">LOCKERS</text>'
+  +'<rect x="590" y="230" width="140" height="44" rx="10" fill="#efe6dc" stroke="#a9583f" stroke-width="1.5"/><text x="660" y="257" text-anchor="middle" font-size="11" font-weight="700" fill="#4a3426" letter-spacing="1">FRONT DESK</text>'
+  +'<rect x="300" y="305" width="130" height="30" rx="10" fill="#e3c9a8" stroke="#a9583f" stroke-width="1.5"/><text x="365" y="325" text-anchor="middle" font-size="11" font-weight="700" fill="#4a3426" letter-spacing="1">CAFÉ</text>'
+  +'<text x="660" y="335" text-anchor="middle" font-size="11" font-weight="700" fill="#a9583f" letter-spacing="2">ENTRANCE</text>';
+ ids.forEach(function(k){var r=P[k], st=c[k].s, dark=st==='inuse';
+  s+='<g class="tb"><title>'+(NAME[k]||k)+': '+LBL[st]+(c[k].t?' until '+c[k].t:'')+'</title><rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" rx="9" fill="'+FILL[st]+'" stroke="#a9583f" stroke-width="2"/>'
+   +'<text x="'+(r[0]+r[2]/2)+'" y="'+(r[1]+r[3]/2+(c[k].t?-2:5))+'" text-anchor="middle" font-size="14" font-weight="800" fill="'+(dark?'#f6f0e8':'#4a3426')+'">'+(NAME[k]||k)+'</text>'
+   +(c[k].t?'<text x="'+(r[0]+r[2]/2)+'" y="'+(r[1]+r[3]/2+14)+'" text-anchor="middle" font-size="11" font-weight="600" fill="'+(dark?'#f6f0e8':'#4a3426')+'">until '+esc(c[k].t)+'</text>':'')+'</g>'});
+ document.getElementById('plan').innerHTML=s;
+ document.getElementById('occT').innerHTML=ids.map(function(k){var z=zoneOf(k);return '<tr><td><b>'+(NAME[k]||k)+'</b></td><td>'+z.name+'</td><td><span class="tag s-'+c[k].s+'">'+LBL[c[k].s]+'</span></td><td class="mono">'+(esc(c[k].t)||'—')+'</td><td class="note">'+c[k].src+'</td></tr>'}).join('');
+}
+function poll(){
+ fetch('/api/bookings',{cache:'no-store'}).then(function(r){return r.json()}).then(function(d){live=d.tables||{}; lastOk=Date.now(); setLive(true); render()}).catch(function(){setLive(false)});
+}
+function setLive(ok){var el=document.getElementById('live');el.classList.toggle('off',!ok);document.getElementById('liveTxt').textContent=ok?'Live · '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'}):'Offline · showing demo'}
+
+// Check-ins vs no-shows (sample history)
+var DAYS=[];(function(){var d=new Date();for(var i=6;i>=0;i--){var x=new Date(d);x.setDate(d.getDate()-i);DAYS.push(x)}})();
+var BASE={desk:[[31,6],[38,5],[42,7],[40,4],[35,6],[18,3],[22,2]],pod:[[8,2],[9,1],[11,3],[10,2],[9,1],[4,1],[5,0]],room:[[14,1],[16,2],[19,2],[17,1],[15,3],[6,0],[7,1]],studio:[[3,1],[4,0],[5,1],[4,1],[3,0],[2,0],[2,1]]};
+var zf='all';
+function series(){return DAYS.map(function(_,i){var ci=0,ns=0;Object.keys(BASE).forEach(function(z){if(zf==='all'||zf===z){ci+=BASE[z][i][0];ns+=BASE[z][i][1]}});return [ci,ns]})}
+function drawChart(){
+ var d=series(), W=460,H=250,L=34,B=28,T=10, max=Math.max.apply(null,d.map(function(x){return x[0]})); max=Math.ceil(max/10)*10||10;
+ var bw=(W-L-10)/7, s='';
+ for(var g=0;g<=4;g++){var y=T+(H-T-B)*(1-g/4);s+='<line x1="'+L+'" x2="'+(W-6)+'" y1="'+y+'" y2="'+y+'" stroke="rgba(169,88,63,.2)"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="#8a7362" font-family="Inter">'+(max*g/4)+'</text>'}
+ d.forEach(function(x,i){var cx=L+bw*i+bw/2, h1=(H-T-B)*x[0]/max, h2=(H-T-B)*x[1]/max, w=bw*0.3;
+  s+='<g><title>'+DAYS[i].toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})+': '+x[0]+' checked in, '+x[1]+' no-shows</title>'
+   +'<rect x="'+(cx-w-2)+'" y="'+(H-B-h1)+'" width="'+w+'" height="'+h1+'" rx="4" fill="#a9583f"/>'
+   +'<rect x="'+(cx+2)+'" y="'+(H-B-h2)+'" width="'+w+'" height="'+h2+'" rx="4" fill="#d9a548"/></g>'
+   +'<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="11" fill="#8a7362" font-family="Inter">'+DAYS[i].toLocaleDateString([], {weekday:'short'})+'</text>'});
+ document.getElementById('chart').innerHTML=s;
+ var ci=0,ns=0; d.forEach(function(x){ci+=x[0];ns+=x[1]});
+ var rate=Math.round(ns/(ci+ns)*100);
+ document.getElementById('chkStats').innerHTML='<div><b>'+ci+'</b><span>checked in</span></div><div><b>'+ns+'</b><span>no-shows released</span></div><div><b>'+rate+'%</b><span>no-show rate</span></div>';
+ if(zf==='all'){document.getElementById('kNs').textContent=rate+'%';document.getElementById('kNsL').textContent=ns+' of '+(ci+ns)+' bookings never checked in'}
+}
+var zc=document.getElementById('chkZones');
+[['all','All zones']].concat(ZONES.map(function(z){return [z.id,z.name]})).forEach(function(z){var b=document.createElement('button');b.type='button';b.className='chip';b.textContent=z[1];b.setAttribute('aria-pressed',z[0]===zf);b.onclick=function(){zf=z[0];[].forEach.call(zc.children,function(c){c.setAttribute('aria-pressed',c===b)});drawChart()};zc.appendChild(b)});
+
+// Zones and rules
+var savedT;
+function saveZones(){var o={};ZONES.forEach(function(z){o[z.id]={max:z.max,ext:z.ext,grace:z.grace,calls:z.calls,coaster:z.coaster}});ST.set('cs-admin-zones',o);var s=document.getElementById('saved');s.classList.add('on');clearTimeout(savedT);savedT=setTimeout(function(){s.classList.remove('on')},1400)}
+function drawZones(){
+ document.getElementById('zT').innerHTML=ZONES.map(function(z,i){
+  return '<tr><td><b>'+z.name+'</b></td><td class="note">'+z.tables.map(function(t){return NAME[t]||t}).join(', ')+'</td>'
+   +'<td><input type="number" min="15" max="480" step="15" value="'+z.max+'" data-i="'+i+'" data-k="max" aria-label="'+z.name+' max booking in minutes"> <span class="note">min</span></td>'
+   +'<td><input type="number" min="0" max="120" step="15" value="'+z.ext+'" data-i="'+i+'" data-k="ext" aria-label="'+z.name+' extend step in minutes"> <span class="note">min</span></td>'
+   +'<td><input type="number" min="0" max="60" step="5" value="'+z.grace+'" data-i="'+i+'" data-k="grace" aria-label="'+z.name+' grace period in minutes"> <span class="note">min</span></td>'
+   +'<td><label class="switch"><input type="checkbox" '+(z.calls?'checked':'')+' data-i="'+i+'" data-k="calls">'+(z.calls?'Yes':'No')+'</label></td>'
+   +'<td><label class="switch"><input type="checkbox" '+(z.coaster?'checked':'')+' data-i="'+i+'" data-k="coaster">'+(z.coaster?'Required':'Optional')+'</label></td></tr>'}).join('');
+}
+document.getElementById('zT').addEventListener('change',function(e){var t=e.target,z=ZONES[+t.dataset.i];if(!z) return;
+ if(t.type==='checkbox'){z[t.dataset.k]=t.checked;t.nextSibling.textContent=t.dataset.k==='calls'?(t.checked?'Yes':'No'):(t.checked?'Required':'Optional')}
+ else{var v=Math.max(+t.min,Math.min(+t.max,Math.round(+t.value||0)));t.value=v;z[t.dataset.k]=v}
+ saveZones()});
+
+// CSV
+function csv(rows){return rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join(',')}).join('\r\n')}
+function dl(name,rows){var b=new Blob(['﻿'+csv(rows)],{type:'text/csv;charset=utf-8'});var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);document.getElementById('eNote').textContent='Downloaded '+name}
+var today=new Date().toISOString().slice(0,10);
+document.getElementById('eOcc').onclick=function(){var c=cur();dl('common-space-occupancy-'+today+'.csv',[['exported_at','table','zone','status','until','source']].concat(Object.keys(P).map(function(k){return [new Date().toISOString(),NAME[k]||k,zoneOf(k).name,LBL[c[k].s],c[k].t,c[k].src]})))};
+document.getElementById('eChk').onclick=function(){var rows=[['date','zone','checked_in','no_shows','no_show_rate']];DAYS.forEach(function(d,i){ZONES.forEach(function(z){var x=BASE[z.id][i];rows.push([d.toISOString().slice(0,10),z.name,x[0],x[1],Math.round(x[1]/(x[0]+x[1])*100)+'%'])})});dl('common-space-checkins-'+today+'.csv',rows)};
+document.getElementById('eZones').onclick=function(){dl('common-space-zones-'+today+'.csv',[['zone','tables','max_booking_min','extend_min','grace_min','calls_allowed','coaster_checkin']].concat(ZONES.map(function(z){return [z.name,z.tables.map(function(t){return NAME[t]||t}).join(' '),z.max,z.ext,z.grace,z.calls?'yes':'no',z.coaster?'required':'optional']})))};
+
+render(); drawChart(); drawZones(); poll(); setInterval(poll,5000);
+})();
+</script>
+</body>
+</html>
